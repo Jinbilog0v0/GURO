@@ -137,6 +137,37 @@ export const StudentSpace: React.FC<StudentSpaceProps> = ({ onExit, onLogout, cu
             return {};
         }
     });
+    const [adaptiveTiers, setAdaptiveTiers] = useState<Record<string, 'Easy' | 'Average' | 'Difficult'>>(() => {
+        try {
+            const raw = localStorage.getItem(`guro_student_adaptive_tiers_${activeStudentId}`);
+            return raw ? JSON.parse(raw) : {};
+        } catch {
+            return {};
+        }
+    });
+    const [subjectTiers, setSubjectTiers] = useState<Record<string, 'Easy' | 'Average' | 'Difficult'>>(() => {
+        try {
+            const raw = localStorage.getItem(`guro_student_subject_tiers_${activeStudentId}`);
+            return raw ? JSON.parse(raw) : {};
+        } catch {
+            return {};
+        }
+    });
+    const [consecutiveFailures, setConsecutiveFailures] = useState<Record<string, number>>(() => {
+        try {
+            const raw = localStorage.getItem(`guro_student_consecutive_failures_${activeStudentId}`);
+            return raw ? JSON.parse(raw) : {};
+        } catch {
+            return {};
+        }
+    });
+
+    const resolveWebAdaptiveTier = (subject: string, grade: number, topicName: string): 'Easy' | 'Average' | 'Difficult' => {
+        const key = `${subject}-${grade}-${topicName}`;
+        if (adaptiveTiers[key]) return adaptiveTiers[key];
+        if (subjectTiers[subject]) return subjectTiers[subject];
+        return 'Average';
+    };
 
     const [pendingGradeSwitch, setPendingGradeSwitch] = useState<{ targetGrade: number; classGrade: number; classroomCode: string } | null>(null);
 
@@ -673,17 +704,19 @@ export const StudentSpace: React.FC<StudentSpaceProps> = ({ onExit, onLogout, cu
         setStep('topics');
     };
 
-    // Collect and shuffle questions for a topic, return the slice ready for quiz
+    // Collect and shuffle questions for a topic filtered by the student's adaptive tier
     const prepareQuestions = (topicName: string, subjectName?: string): QuestionItem[] | null => {
         const gradeStr = selectedGrade.toString();
         const subject = subjectName || selectedSubject;
         const topicNode = itemBank[subject]?.[gradeStr]?.[topicName] || FALLBACK_ITEM_BANK[subject]?.[gradeStr]?.[topicName];
         if (!topicNode) return null;
 
+        const currentTier = resolveWebAdaptiveTier(subject, selectedGrade, topicName);
         const allQuestions: QuestionItem[] = [];
-        Object.keys(topicNode).forEach((difficulty) => {
-            if (difficulty === 'studyContent') return;
-            const categories = topicNode[difficulty] as Record<string, QuestionItem[]>;
+
+        const pushFromTier = (tierName: string) => {
+            const categories = topicNode[tierName] as Record<string, QuestionItem[]> | undefined;
+            if (!categories || typeof categories !== 'object') return;
             Object.keys(categories).forEach((category) => {
                 const qList = categories[category];
                 if (Array.isArray(qList)) {
@@ -712,7 +745,34 @@ export const StudentSpace: React.FC<StudentSpaceProps> = ({ onExit, onLogout, cu
                     });
                 }
             });
-        });
+        };
+
+        // 1. Pull from the student's active adaptive tier first
+        pushFromTier(currentTier);
+
+        // 2. If fewer than 5 items, fall back only to allowed adjacent tiers
+        // (Easy students are shielded from Difficult questions)
+        if (allQuestions.length < 5) {
+            const fallbackOrder =
+                currentTier === 'Easy'
+                    ? ['Average']
+                    : currentTier === 'Average'
+                    ? ['Easy', 'Difficult']
+                    : ['Average', 'Easy'];
+
+            fallbackOrder.forEach((tierName) => {
+                if (allQuestions.length >= 5) return;
+                pushFromTier(tierName);
+            });
+        }
+
+        // 3. Final fallback for custom non-tiered keys if still empty
+        if (allQuestions.length === 0) {
+            Object.keys(topicNode).forEach((difficulty) => {
+                if (difficulty === 'studyContent') return;
+                pushFromTier(difficulty);
+            });
+        }
 
         if (allQuestions.length === 0) return null;
         return [...allQuestions].sort(() => 0.5 - Math.random()).slice(0, 5);
@@ -835,6 +895,41 @@ export const StudentSpace: React.FC<StudentSpaceProps> = ({ onExit, onLogout, cu
             // Update per-topic history for activeStudentId
             const topicKey = `${selectedSubject}-${selectedGrade}-${selectedTopic}`;
             const pct = newScore / questions.length;
+            const pct100 = Math.round(pct * 100);
+            const activeTier = resolveWebAdaptiveTier(selectedSubject, selectedGrade, selectedTopic);
+
+            let nextTier: 'Easy' | 'Average' | 'Difficult' = activeTier;
+            if (pct100 >= 75) {
+                nextTier = activeTier === 'Easy' ? 'Average' : 'Difficult';
+                setConsecutiveFailures((prev) => {
+                    const updated = { ...prev, [topicKey]: 0 };
+                    localStorage.setItem(`guro_student_consecutive_failures_${activeStudentId}`, JSON.stringify(updated));
+                    return updated;
+                });
+            } else {
+                const prevFailures = consecutiveFailures[topicKey] || 0;
+                const nextFailures = prevFailures + 1;
+                setConsecutiveFailures((prev) => {
+                    const updated = { ...prev, [topicKey]: nextFailures };
+                    localStorage.setItem(`guro_student_consecutive_failures_${activeStudentId}`, JSON.stringify(updated));
+                    return updated;
+                });
+                if (pct100 < 50 || nextFailures >= 2) {
+                    nextTier = activeTier === 'Difficult' ? 'Average' : 'Easy';
+                }
+            }
+
+            setAdaptiveTiers((prev) => {
+                const updated = { ...prev, [topicKey]: nextTier };
+                localStorage.setItem(`guro_student_adaptive_tiers_${activeStudentId}`, JSON.stringify(updated));
+                return updated;
+            });
+            setSubjectTiers((prev) => {
+                const updated = { ...prev, [selectedSubject]: nextTier };
+                localStorage.setItem(`guro_student_subject_tiers_${activeStudentId}`, JSON.stringify(updated));
+                return updated;
+            });
+
             setTopicHistory((prev) => {
                 const existing = prev[topicKey];
                 const updatedHistory = {
@@ -857,6 +952,7 @@ export const StudentSpace: React.FC<StudentSpaceProps> = ({ onExit, onLogout, cu
                 topic: selectedTopic,
                 score: newScore,
                 totalQuestions: questions.length,
+                difficulty: activeTier,
                 timestamp: new Date().toISOString()
             };
 
@@ -1132,6 +1228,7 @@ export const StudentSpace: React.FC<StudentSpaceProps> = ({ onExit, onLogout, cu
                             topics={getTopicsForCurrentSelection(selectedSubject)}
                             classroomCode={classroomCode}
                             topicHistory={topicHistory}
+                            currentAdaptiveTier={subjectTiers[selectedSubject] || 'Average'}
                             onSelectTopic={handleSelectTopic}
                             onConnectClassroom={() => setStep('classroom')}
                         />
@@ -1164,9 +1261,12 @@ export const StudentSpace: React.FC<StudentSpaceProps> = ({ onExit, onLogout, cu
                     subject={selectedSubject}
                     gradeLevel={selectedGrade}
                     topic={selectedTopic}
-                    studyContent={
-                        (itemBank[selectedSubject]?.[selectedGrade.toString()]?.[selectedTopic] as any)?.studyContent ?? null
-                    }
+                    studyContent={(() => {
+                        const rawStudy = (itemBank[selectedSubject]?.[selectedGrade.toString()]?.[selectedTopic] as any)?.studyContent;
+                        if (!rawStudy) return null;
+                        const activeTier = resolveWebAdaptiveTier(selectedSubject, selectedGrade, selectedTopic);
+                        return rawStudy[activeTier] ?? rawStudy;
+                    })()}
                     onStartQuiz={handleStartQuiz}
                     onBack={() => setStep('topics')}
                     avatarEmoji={avatarEmoji}

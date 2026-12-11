@@ -16,6 +16,7 @@ export interface TopicSelectionStepProps {
     topics: string[];
     classroomCode?: string | null;
     topicHistory: Record<string, TopicStat>;
+    currentAdaptiveTier?: 'Easy' | 'Average' | 'Difficult';
     onSelectTopic: (topicName: string) => void;
     onConnectClassroom: () => void;
 }
@@ -29,6 +30,7 @@ export const TopicSelectionStep: React.FC<TopicSelectionStepProps> = ({
     topics,
     classroomCode,
     topicHistory,
+    currentAdaptiveTier = 'Average',
     onSelectTopic,
     onConnectClassroom,
 }) => {
@@ -51,6 +53,18 @@ export const TopicSelectionStep: React.FC<TopicSelectionStepProps> = ({
                     <p className="text-sm font-medium text-[var(--text-muted)] mt-1.5">
                         Select a topic to start your diagnostic quest · Grade {selectedGrade}
                     </p>
+                    <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)]">
+                        <span>Adaptive Level:</span>
+                        <span className={
+                            currentAdaptiveTier === 'Easy'
+                                ? 'text-emerald-500'
+                                : currentAdaptiveTier === 'Difficult'
+                                ? 'text-rose-500'
+                                : 'text-amber-500'
+                        }>
+                            {currentAdaptiveTier}
+                        </span>
+                    </div>
 
                     {/* English lock banner in topics view */}
                     {selectedSubject === 'English' && isEnglishLocked && (
