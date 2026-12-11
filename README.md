@@ -14,9 +14,10 @@ The platform is divided into three primary components:
 * **Telemetry Sync:** Manages synchronization endpoints that receive student quiz scores, response paths, progress statistics, and classroom pairing codes.
 
 ### 2. Guro-Web Portal
-* **Framework:** React, Vite, and CSS.
-* **Teacher View:** Allows teachers to manage classrooms, generate custom lessons (manually or via Gemini AI), monitor mastery matrices, and analyze diagnostic alert thresholds.
-* **Parent View:** Allows parents to register student accounts, retrieve credentials, and view interactive progress heatmaps.
+* **Framework:** React, Vite, and Tailwind CSS.
+* **Student View:** Interactive study slides, adaptive tier-filtered diagnostic quizzes, progress tracking, and milestone badges.
+* **Teacher View:** Allows teachers to manage classrooms, generate custom lessons (manually or via Gemini AI, including PDF/PPTX ingestion), monitor mastery matrices, and analyze diagnostic alert thresholds.
+* **Parent View:** Allows parents to register student accounts, retrieve credentials, and view interactive progress heatmaps and milestone badge cases.
 
 ### 3. Guro-Mobile Client
 * **Framework:** Expo and React Native.
@@ -80,6 +81,15 @@ Category dropdown options and interactive question types in the manual lesson bu
 * **Application Screening:** Public self-registration for teachers places the new account in a `pending` status.
 * **Administrative Approval:** Administrators review institutional credentials (school name, teacher ID, document verification) from the Staff & IT Console (`/api/admin/teacher-verifications`). Teachers cannot create live classrooms until officially approved.
 
+### 11. Adaptive Difficulty Tiering, Non-Blocking Progression & Resilience Badges
+* **Attempt-Based Progression:** Attempting a lesson unlocks the next topic in sequence (even on scores $< 75\%$) so learners can keep progressing instead of getting stuck repeating a single topic.
+* **Carried-Over Adaptive Tiers (`Easy` / `Average` / `Difficult`):** Both `Guro-Mobile` and `Guro-Web` track per-topic and carried-over per-subject proficiency tiers (`subjectTiers`), evaluated against the DepEd **75% mastery threshold**:
+  - **$\ge 75\%$:** Promotes the student's accessible tier (`Easy` $\to$ `Average` $\to$ `Difficult`) and resets consecutive failure counters.
+  - **$50\% - 74\%$:** Recommends a guided micro-review; stepping down one tier after $2+$ consecutive $< 75\%$ attempts.
+  - **$< 50\%$:** Drops the accessible tier (`Difficult` $\to$ `Average` $\to$ `Easy`) and recommends foundational prerequisite review (with a 3-strike modal prompt on mobile).
+* **Level-Gated Content & Quizzes:** Study slides and quiz item selection filter to the student's active tier (shielding `Easy`-placed learners from `Difficult` questions).
+* **Adaptive & Resilience Badges:** 12 milestone badges across Mobile, Web Student, and Web Parent views, including *Foundation Builder*, *Tier Climber*, *Peak Challenger*, *Comeback Kid*, *Growth Spurt*, and *Keep Going*.
+
 ---
 
 ## Default Seeded Credentials
@@ -131,6 +141,14 @@ npm run dev
 cd frontend/Guro-Mobile
 npm install
 npx expo start
+```
+
+To publish an OTA update via EAS (`preview` branch, runtime `1.0.5`):
+```powershell
+cd frontend/Guro-Mobile
+$env:EXPO_ROUTER_DISABLE_RN_NAVIGATION_CHECK="1"
+$env:EXPO_PUBLIC_API_URL="https://neoguro.app"
+npx eas-cli update --branch preview --environment preview --message "your update message" --non-interactive
 ```
 
 ---
