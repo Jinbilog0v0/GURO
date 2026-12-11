@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import {
     Trophy, Flame, Calculator, BookOpen, Zap, Star,
     Clock, TrendingUp, CheckCircle2, AlertCircle, Activity, Award,
+    Shield, Rocket, RotateCcw,
 } from 'lucide-react';
 
 interface ProgressEvent {
@@ -11,6 +12,7 @@ interface ProgressEvent {
     topic: string;
     score: number;
     totalQuestions: number;
+    difficulty?: string;
     timestamp: string;
 }
 
@@ -24,12 +26,18 @@ const SUBJECTS = ['Mathematics', 'English'] as const;
 const GRADES = [4, 5, 6] as const;
 
 const BADGE_INFO: Record<string, { icon: React.ComponentType<any>; color: string; label: string; desc: string }> = {
-    first_step:       { icon: Award, color: '#3B82F6', label: 'First Step',     desc: 'Completed your first lesson' },
-    perfect_score:    { icon: CheckCircle2, color: '#10B981', label: 'Perfect 100%',   desc: 'Got 100% on any quiz' },
-    math_wizard:      { icon: Calculator, color: '#F59E0B', label: 'Math Wizard',    desc: 'Perfect score in Mathematics' },
-    english_champion: { icon: BookOpen, color: '#8B5CF6', label: 'English Champ',  desc: 'Perfect score in English' },
-    streak_starter:   { icon: Flame, color: '#EF4444', label: 'Streak Starter', desc: '3-day study streak' },
-    streak_master:    { icon: Zap, color: '#EAB308', label: 'Streak Master',  desc: '5-day study streak' },
+    first_step:         { icon: Award, color: '#3B82F6', label: 'First Step',         desc: 'Completed your first lesson' },
+    perfect_score:      { icon: CheckCircle2, color: '#10B981', label: 'Perfect 100%',       desc: 'Got 100% on any quiz' },
+    math_wizard:        { icon: Calculator, color: '#F59E0B', label: 'Math Wizard',        desc: 'Perfect score in Mathematics' },
+    english_champion:   { icon: BookOpen, color: '#8B5CF6', label: 'English Champ',      desc: 'Perfect score in English' },
+    streak_starter:     { icon: Flame, color: '#EF4444', label: 'Streak Starter',     desc: '3-day study streak' },
+    streak_master:      { icon: Zap, color: '#EAB308', label: 'Streak Master',      desc: '5-day study streak' },
+    foundation_builder: { icon: Shield, color: '#14B8A6', label: 'Foundation Builder', desc: 'Passed a quiz at Easy tier (75%+)' },
+    tier_climber:       { icon: TrendingUp, color: '#0EA5E9', label: 'Tier Climber',       desc: 'Leveled up your adaptive tier (75%+)' },
+    difficult_master:   { icon: Trophy, color: '#EC4899', label: 'Peak Challenger',    desc: 'Mastered a Difficult tier quiz (75%+)' },
+    comeback_kid:       { icon: RotateCcw, color: '#F97316', label: 'Comeback Kid',       desc: 'Passed a topic after a prior <75% attempt' },
+    growth_spurt:       { icon: Rocket, color: '#22C55E', label: 'Growth Spurt',       desc: 'Improved a topic score by 20%+ points' },
+    persistent_learner: { icon: Star, color: '#6366F1', label: 'Keep Going',         desc: 'Completed 3+ distinct topics' },
 };
 
 function deriveWebBadges(progress: ProgressEvent[], streak: number): string[] {
@@ -37,11 +45,46 @@ function deriveWebBadges(progress: ProgressEvent[], streak: number): string[] {
     if (progress.length > 0) badges.push('first_step');
     if (progress.some(p => p.score === p.totalQuestions)) {
         badges.push('perfect_score');
-        if (progress.some(p => p.score === p.totalQuestions && p.subject === 'Mathematics')) badges.push('math_wizard');
+        if (progress.some(p => p.score === p.totalQuestions && (p.subject === 'Mathematics' || p.subject === 'Math'))) badges.push('math_wizard');
         if (progress.some(p => p.score === p.totalQuestions && p.subject === 'English')) badges.push('english_champion');
     }
     if (streak >= 3) badges.push('streak_starter');
     if (streak >= 5) badges.push('streak_master');
+
+    const passedLogs = progress.filter(p => p.totalQuestions > 0 && (p.score / p.totalQuestions) * 100 >= 75);
+    if (passedLogs.some(p => p.difficulty === 'Easy')) badges.push('foundation_builder');
+    if (passedLogs.some(p => (p.difficulty || 'Average') === 'Easy' || (p.difficulty || 'Average') === 'Average')) {
+        badges.push('tier_climber');
+    }
+    if (passedLogs.some(p => p.difficulty === 'Difficult')) badges.push('difficult_master');
+
+    // Resilience & growth across chronological attempts per topic
+    const sorted = [...progress].sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+    const topicBestOrMin: Record<string, { hadFail: boolean; minPct: number }> = {};
+    let hasComeback = false;
+    let hasGrowth = false;
+    const uniqueTopics = new Set<string>();
+
+    for (const p of sorted) {
+        if (p.totalQuestions <= 0) continue;
+        const key = `${p.subject}_${p.gradeLevel}_${p.topic}`;
+        uniqueTopics.add(key);
+        const pct = Math.round((p.score / p.totalQuestions) * 100);
+        const state = topicBestOrMin[key];
+        if (state) {
+            if (state.hadFail && pct >= 75) hasComeback = true;
+            if (pct - state.minPct >= 20) hasGrowth = true;
+            state.hadFail = state.hadFail || pct < 75;
+            state.minPct = Math.min(state.minPct, pct);
+        } else {
+            topicBestOrMin[key] = { hadFail: pct < 75, minPct: pct };
+        }
+    }
+
+    if (hasComeback) badges.push('comeback_kid');
+    if (hasGrowth) badges.push('growth_spurt');
+    if (uniqueTopics.size >= 3) badges.push('persistent_learner');
+
     return badges;
 }
 

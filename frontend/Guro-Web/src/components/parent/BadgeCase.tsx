@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, Lock, CheckCircle2, Calculator, BookOpen, Flame, Zap } from 'lucide-react';
+import { Award, Lock, CheckCircle2, Calculator, BookOpen, Flame, Zap, Shield, TrendingUp, Trophy, RotateCcw, Rocket, Star } from 'lucide-react';
 
 interface SyncedEvent {
   studentId: string;
@@ -9,6 +9,7 @@ interface SyncedEvent {
   topic: string;
   score: number;
   totalQuestions: number;
+  difficulty?: string;
   timestamp: string;
 }
 interface BadgeCaseProps {
@@ -67,6 +68,48 @@ export const BadgeCase: React.FC<BadgeCaseProps> = ({ logs }) => {
       color: '#EAB308',
       description: 'Achieved a 5-day study streak.',
     },
+    {
+      id: 'foundation_builder',
+      name: 'Foundation Builder',
+      icon: Shield,
+      color: '#14B8A6',
+      description: 'Passed a quiz at Easy tier (75%+).',
+    },
+    {
+      id: 'tier_climber',
+      name: 'Tier Climber',
+      icon: TrendingUp,
+      color: '#0EA5E9',
+      description: 'Leveled up your adaptive tier (75%+).',
+    },
+    {
+      id: 'difficult_master',
+      name: 'Peak Challenger',
+      icon: Trophy,
+      color: '#EC4899',
+      description: 'Mastered a Difficult tier quiz (75%+).',
+    },
+    {
+      id: 'comeback_kid',
+      name: 'Comeback Kid',
+      icon: RotateCcw,
+      color: '#F97316',
+      description: 'Passed a topic after a prior <75% attempt.',
+    },
+    {
+      id: 'growth_spurt',
+      name: 'Growth Spurt',
+      icon: Rocket,
+      color: '#22C55E',
+      description: 'Improved a topic score by 20%+ points.',
+    },
+    {
+      id: 'persistent_learner',
+      name: 'Keep Going',
+      icon: Star,
+      color: '#6366F1',
+      description: 'Completed 3+ distinct topics.',
+    },
   ];
 
   const calculateMaxStreak = (logs: SyncedEvent[]): number => {
@@ -116,6 +159,39 @@ export const BadgeCase: React.FC<BadgeCaseProps> = ({ logs }) => {
       const streak = calculateMaxStreak(logs);
       return badgeId === 'streak_starter' ? streak >= 3 : streak >= 5;
     }
+    const passedLogs = logs.filter((log) => log.totalQuestions > 0 && (log.score / log.totalQuestions) * 100 >= 75);
+    if (badgeId === 'foundation_builder') {
+      return passedLogs.some((log) => log.difficulty === 'Easy');
+    }
+    if (badgeId === 'tier_climber') {
+      return passedLogs.some((log) => (log.difficulty || 'Average') === 'Easy' || (log.difficulty || 'Average') === 'Average');
+    }
+    if (badgeId === 'difficult_master') {
+      return passedLogs.some((log) => log.difficulty === 'Difficult');
+    }
+    if (badgeId === 'persistent_learner') {
+      const uniqueTopics = new Set(logs.map((log) => `${log.subject}_${log.gradeLevel}_${log.topic}`));
+      return uniqueTopics.size >= 3;
+    }
+    if (badgeId === 'comeback_kid' || badgeId === 'growth_spurt') {
+      const sorted = [...logs].sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+      const stateByTopic: Record<string, { hadFail: boolean; minPct: number }> = {};
+      for (const log of sorted) {
+        if (log.totalQuestions <= 0) continue;
+        const key = `${log.subject}_${log.gradeLevel}_${log.topic}`;
+        const pct = Math.round((log.score / log.totalQuestions) * 100);
+        const state = stateByTopic[key];
+        if (state) {
+          if (badgeId === 'comeback_kid' && state.hadFail && pct >= 75) return true;
+          if (badgeId === 'growth_spurt' && pct - state.minPct >= 20) return true;
+          state.hadFail = state.hadFail || pct < 75;
+          state.minPct = Math.min(state.minPct, pct);
+        } else {
+          stateByTopic[key] = { hadFail: pct < 75, minPct: pct };
+        }
+      }
+      return false;
+    }
     return false;
   };
 
@@ -125,7 +201,7 @@ export const BadgeCase: React.FC<BadgeCaseProps> = ({ logs }) => {
         <Award size={20} className="text-[#F59E0B]" />
         <h3 className="text-base font-bold text-[var(--text-main)]">Child's Milestone Badge Case</h3>
       </div>
-      <p className="text-xs text-[var(--text-muted)]">Badges unlock when the student completes topics with 80%+ mastery.</p>
+      <p className="text-xs text-[var(--text-muted)]">Badges unlock through 75%+ DepEd mastery, adaptive tier progression, and resilience.</p>
 
       <div className="grid grid-cols-2 gap-4">
         {badgeDefinitions.map((badge) => {

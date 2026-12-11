@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { Text, View, ScrollView, Alert, Clipboard, TouchableOpacity, RefreshControl, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore } from '../store/useAppStore';
-import { Trophy, Flame, Calculator, BookOpen, CheckCircle2, AlertCircle, Clock, Star, Award, Zap, Lock, X, Calendar, ChevronRight } from 'lucide-react-native';
+import { Trophy, Flame, Calculator, BookOpen, CheckCircle2, AlertCircle, Clock, Star, Award, Zap, Lock, X, Calendar, ChevronRight, TrendingUp, Shield, Rocket, RotateCcw } from 'lucide-react-native';
 import { MASTERY_THRESHOLD } from '../utils/engine';
 
 import { Colors } from '../theme/colors';
@@ -26,12 +26,18 @@ const GRADES = [4, 5, 6] as const;
 const SUBJECTS = ['Mathematics', 'English'] as const;
 
 const BADGE_INFO: Record<string, { label: string; icon: React.ComponentType<any>; color: string; desc: string }> = {
-  first_step:       { label: 'First Step',     icon: Award, color: '#3B82F6', desc: 'Completed your first lesson' },
-  perfect_score:    { label: 'Perfect 100%',   icon: CheckCircle2, color: '#10B981', desc: 'Got 100% on any quiz' },
-  math_wizard:      { label: 'Math Wizard',    icon: Calculator, color: '#F59E0B', desc: 'Perfect score in Mathematics' },
-  english_champion: { label: 'English Champ',  icon: BookOpen, color: '#8B5CF6', desc: 'Perfect score in English' },
-  streak_starter:   { label: 'Streak Starter', icon: Flame, color: '#EF4444', desc: '3-day study streak' },
-  streak_master:    { label: 'Streak Master',  icon: Zap, color: '#EAB308', desc: '5-day study streak' },
+  first_step:         { label: 'First Step',         icon: Award, color: '#3B82F6', desc: 'Completed your first lesson' },
+  perfect_score:      { label: 'Perfect 100%',       icon: CheckCircle2, color: '#10B981', desc: 'Got 100% on any quiz' },
+  math_wizard:        { label: 'Math Wizard',        icon: Calculator, color: '#F59E0B', desc: 'Perfect score in Mathematics' },
+  english_champion:   { label: 'English Champ',      icon: BookOpen, color: '#8B5CF6', desc: 'Perfect score in English' },
+  streak_starter:     { label: 'Streak Starter',     icon: Flame, color: '#EF4444', desc: '3-day study streak' },
+  streak_master:      { label: 'Streak Master',      icon: Zap, color: '#EAB308', desc: '5-day study streak' },
+  foundation_builder: { label: 'Foundation Builder', icon: Shield, color: '#14B8A6', desc: 'Passed a quiz at Easy tier (75%+)' },
+  tier_climber:       { label: 'Tier Climber',       icon: TrendingUp, color: '#0EA5E9', desc: 'Leveled up your adaptive tier (75%+)' },
+  difficult_master:   { label: 'Peak Challenger',    icon: Trophy, color: '#EC4899', desc: 'Mastered a Difficult tier quiz (75%+)' },
+  comeback_kid:       { label: 'Comeback Kid',       icon: RotateCcw, color: '#F97316', desc: 'Passed a topic after a prior <75% attempt' },
+  growth_spurt:       { label: 'Growth Spurt',       icon: Rocket, color: '#22C55E', desc: 'Improved a topic score by 20%+ points' },
+  persistent_learner: { label: 'Keep Going',         icon: Star, color: '#6366F1', desc: 'Completed 3+ distinct topics' },
 };
 
 const ALL_BADGES = Object.keys(BADGE_INFO);
@@ -600,7 +606,7 @@ export function ProgressScreen() {
           selectedBadge
             ? selectedBadge.unlocked
               ? `${selectedBadge.desc}\n\nAchievement unlocked! Great work on your learning journey.`
-              : `${selectedBadge.desc}\n\nKeep practicing topics with 80%+ scores to unlock this milestone!`
+              : `${selectedBadge.desc}\n\nKeep practicing topics with 75%+ scores (DepEd Mastery Standard) to unlock this milestone!`
             : ''
         }
         confirmText={selectedBadge?.unlocked ? 'Share Milestone' : 'Keep Learning'}
