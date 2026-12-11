@@ -55,7 +55,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { useAppStore, Question } from '../store/useAppStore';
 import itemBankData from '../../assets/item_bank.json';
-import { shuffle, MASTERY_THRESHOLD, evaluateRemediationRouting } from '../utils/engine';
+import { shuffle, MASTERY_THRESHOLD, evaluateRemediationRouting, resolveAdaptiveTier } from '../utils/engine';
 import * as Speech from 'expo-speech';
 import * as Haptics from 'expo-haptics';
 import Svg, { Path, Circle } from 'react-native-svg';
@@ -207,8 +207,9 @@ export function AssessmentScreen({ route, navigation }: Props) {
     : undefined;
 
   const adaptiveTiers = useAppStore((state) => state.adaptiveTiers || {});
+  const subjectTiers = useAppStore((state) => state.subjectTiers || {});
   const topicKey = `${subject}_${gradeLevel}_${topic}`;
-  const currentTier = adaptiveTiers[topicKey] || 'Average';
+  const currentTier = resolveAdaptiveTier(adaptiveTiers, subjectTiers, subject, gradeLevel, topic);
 
   // ── Active-minutes tracker ─────────────────────────────────────────────────
   useEffect(() => {
@@ -283,11 +284,19 @@ export function AssessmentScreen({ route, navigation }: Props) {
       }
     }
 
-    // If candidateQuestions has fewer than 5 items, gather from all tiers
+    // If candidateQuestions has fewer than 5 items, gather only from allowed adjacent tiers
+    // (Easy students are shielded from Difficult questions so they stay in their accessible level)
     if (candidateQuestions.length < 5) {
-      const tiers = ['Easy', 'Average', 'Difficult'];
-      tiers.forEach((tier) => {
-        if (tier === currentTier) return;
+      const allTiers = ['Easy', 'Average', 'Difficult'];
+      const fallbackOrder =
+        currentTier === 'Easy'
+          ? ['Average']
+          : currentTier === 'Average'
+          ? ['Easy', 'Difficult']
+          : ['Average', 'Easy'];
+
+      fallbackOrder.forEach((tier) => {
+        if (candidateQuestions.length >= 5) return;
         const tierNode = topicData[tier];
         if (!tierNode) return;
         if (Array.isArray(tierNode)) {
@@ -301,20 +310,22 @@ export function AssessmentScreen({ route, navigation }: Props) {
         }
       });
 
-      // Also gather from any other keys (excluding studyContent & questions)
-      Object.keys(topicData).forEach((key) => {
-        if (key === 'studyContent' || key === 'questions' || tiers.includes(key)) return;
-        const extraNode = topicData[key];
-        if (Array.isArray(extraNode)) {
-          candidateQuestions.push(...extraNode);
-        } else if (extraNode && typeof extraNode === 'object') {
-          Object.keys(extraNode).forEach((cat) => {
-            if (Array.isArray(extraNode[cat])) {
-              candidateQuestions.push(...extraNode[cat]);
-            }
-          });
-        }
-      });
+      // Also gather from any other keys (excluding studyContent, questions, and tier keys)
+      if (candidateQuestions.length < 5) {
+        Object.keys(topicData).forEach((key) => {
+          if (key === 'studyContent' || key === 'questions' || allTiers.includes(key)) return;
+          const extraNode = topicData[key];
+          if (Array.isArray(extraNode)) {
+            candidateQuestions.push(...extraNode);
+          } else if (extraNode && typeof extraNode === 'object') {
+            Object.keys(extraNode).forEach((cat) => {
+              if (Array.isArray(extraNode[cat])) {
+                candidateQuestions.push(...extraNode[cat]);
+              }
+            });
+          }
+        });
+      }
     }
 
     // Deduplicate and normalize
@@ -719,16 +730,18 @@ export function AssessmentScreen({ route, navigation }: Props) {
     const percentage = Math.round((finalScore / questions.length) * 100);
     const remediation = evaluateRemediationRouting(percentage, subject, gradeLevel, topic, currentTier);
     
-    // Update store active difficulty tier using defensive guards
+    // Update store active difficulty tier (both per-topic and carried-over subject tier)
     const state = useAppStore.getState();
-    if (typeof state.setAdaptiveTier === 'function') {
-      state.setAdaptiveTier(topicKey, remediation.tier);
-    }
+    let targetTier = remediation.tier;
 
     if (percentage < 75) {
       let nextFailures = 1;
       if (typeof state.incrementConsecutiveFailures === 'function') {
         nextFailures = state.incrementConsecutiveFailures(topicKey);
+      }
+      // Step down one tier on repeated borderline failures (2+ times < 75%)
+      if (nextFailures >= 2 && targetTier === currentTier && currentTier !== 'Easy') {
+        targetTier = currentTier === 'Difficult' ? 'Average' : 'Easy';
       }
       if (nextFailures >= 3 && remediation.targetLesson) {
         setFoundationalReviewTarget({
@@ -740,6 +753,13 @@ export function AssessmentScreen({ route, navigation }: Props) {
       if (typeof state.resetConsecutiveFailures === 'function') {
         state.resetConsecutiveFailures(topicKey);
       }
+    }
+
+    if (typeof state.setAdaptiveTier === 'function') {
+      state.setAdaptiveTier(topicKey, targetTier);
+    }
+    if (typeof state.setSubjectTier === 'function') {
+      state.setSubjectTier(subject, targetTier);
     }
     setQuizFinished(true);
     if (percentage >= MASTERY_THRESHOLD) {

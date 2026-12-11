@@ -166,8 +166,10 @@ interface AppState {
   setConsultationHours: (hours: string | null) => void;
   setTeacherName: (name: string | null) => void;
   adaptiveTiers: Record<string, 'Easy' | 'Average' | 'Difficult'>;
+  subjectTiers: Record<string, 'Easy' | 'Average' | 'Difficult'>;
   consecutiveFailures: Record<string, number>;
   setAdaptiveTier: (topicKey: string, tier: 'Easy' | 'Average' | 'Difficult') => void;
+  setSubjectTier: (subject: string, tier: 'Easy' | 'Average' | 'Difficult') => void;
   incrementConsecutiveFailures: (topicKey: string) => number;
   resetConsecutiveFailures: (topicKey: string) => void;
   setActiveSubjects: (subjects: string[]) => void;
@@ -252,6 +254,7 @@ export const useAppStore = create<AppState>()(
       preferredGrade: 4,
       serverUrl: process.env.EXPO_PUBLIC_API_URL || 'https://neoguro.app',
       adaptiveTiers: {},
+      subjectTiers: {},
       consecutiveFailures: {},
       unreadChatCount: 0,
       setUnreadChatCount: (count) => set({ unreadChatCount: count }),
@@ -561,6 +564,9 @@ export const useAppStore = create<AppState>()(
       setAdaptiveTier: (topicKey, tier) => set((state) => ({
         adaptiveTiers: { ...state.adaptiveTiers, [topicKey]: tier }
       })),
+      setSubjectTier: (subject, tier) => set((state) => ({
+        subjectTiers: { ...state.subjectTiers, [subject]: tier }
+      })),
       incrementConsecutiveFailures: (topicKey) => {
         const current = get().consecutiveFailures[topicKey] || 0;
         const next = current + 1;
@@ -680,24 +686,45 @@ export const useAppStore = create<AppState>()(
           }
         }
         const nextBadges = [...(get().unlockedBadges || [])];
+        const prevProgress = get().studentProgress || [];
         const isPerfect = event.score === event.totalQuestions;
-        if (!nextBadges.includes('first_step')) {
-          nextBadges.push('first_step');
+        const pct = event.totalQuestions > 0 ? Math.round((event.score / event.totalQuestions) * 100) : 0;
+        const passed = pct >= 75;
+        const tier = event.difficulty || 'Average';
+
+        const unlock = (id: string) => {
+          if (!nextBadges.includes(id)) nextBadges.push(id);
+        };
+
+        unlock('first_step');
+        if (isPerfect) {
+          unlock('perfect_score');
+          if (event.subject === 'Mathematics' || event.subject === 'Math') unlock('math_wizard');
+          if (event.subject === 'English') unlock('english_champion');
         }
-        if (isPerfect && !nextBadges.includes('perfect_score')) {
-          nextBadges.push('perfect_score');
+        if (nextStreak >= 3) unlock('streak_starter');
+        if (nextStreak >= 5) unlock('streak_master');
+
+        // Adaptive & resilience badges
+        if (passed && tier === 'Easy') unlock('foundation_builder');
+        if (passed && (tier === 'Easy' || tier === 'Average')) unlock('tier_climber');
+        if (passed && tier === 'Difficult') unlock('difficult_master');
+
+        const priorTopicLogs = prevProgress.filter(
+          (p) => p.subject === event.subject && p.gradeLevel === event.gradeLevel && p.topic === event.topic && p.totalQuestions > 0
+        );
+        if (passed && priorTopicLogs.some((p) => (p.score / p.totalQuestions) * 100 < 75)) {
+          unlock('comeback_kid');
         }
-        if (isPerfect && event.subject === 'Mathematics' && !nextBadges.includes('math_wizard')) {
-          nextBadges.push('math_wizard');
+        if (priorTopicLogs.some((p) => pct - Math.round((p.score / p.totalQuestions) * 100) >= 20)) {
+          unlock('growth_spurt');
         }
-        if (isPerfect && event.subject === 'English' && !nextBadges.includes('english_champion')) {
-          nextBadges.push('english_champion');
-        }
-        if (nextStreak >= 3 && !nextBadges.includes('streak_starter')) {
-          nextBadges.push('streak_starter');
-        }
-        if (nextStreak >= 5 && !nextBadges.includes('streak_master')) {
-          nextBadges.push('streak_master');
+        const uniqueTopics = new Set([
+          ...prevProgress.map((p) => `${p.subject}_${p.gradeLevel}_${p.topic}`),
+          `${event.subject}_${event.gradeLevel}_${event.topic}`,
+        ]);
+        if (uniqueTopics.size >= 3) {
+          unlock('persistent_learner');
         }
         // Calculate XP and Stars earned
         const earnedXP = event.score * 10 + (isPerfect ? 50 : 0);
@@ -874,6 +901,7 @@ export const useAppStore = create<AppState>()(
         colorTheme: state.colorTheme,
         themeMode: state.themeMode,
         adaptiveTiers: state.adaptiveTiers,
+        subjectTiers: state.subjectTiers,
         consecutiveFailures: state.consecutiveFailures,
       }),
       onRehydrateStorage: () => (state) => {

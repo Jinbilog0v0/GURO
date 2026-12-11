@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { useAppStore } from '../store/useAppStore';
+import { resolveAdaptiveTier } from '../utils/engine';
 import * as Speech from 'expo-speech';
 import * as Haptics from 'expo-haptics';
 
@@ -84,8 +85,9 @@ export function StudyScreen({ route, navigation }: Props) {
   const topicData = gradeData?.[topic];
 
   const adaptiveTiers = useAppStore((state) => state.adaptiveTiers || {});
+  const subjectTiers = useAppStore((state) => state.subjectTiers || {});
   const topicKey = `${subject}_${gradeLevel}_${topic}`;
-  const currentTier = adaptiveTiers[topicKey] || 'Average';
+  const currentTier = resolveAdaptiveTier(adaptiveTiers, subjectTiers, subject, gradeLevel, topic);
 
   const studyContent = React.useMemo(() => {
     const rawContent = topicData?.studyContent;

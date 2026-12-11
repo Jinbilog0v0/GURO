@@ -173,13 +173,32 @@ export interface ProgressLogItem {
   totalQuestions: number;
 }
 
+export function resolveAdaptiveTier(
+  adaptiveTiers: Record<string, DifficultyTier> | undefined,
+  subjectTiers: Record<string, DifficultyTier> | undefined,
+  subject: string,
+  gradeLevel: number,
+  topic: string
+): DifficultyTier {
+  const topicKey = `${subject}_${gradeLevel}_${topic}`;
+  if (adaptiveTiers && adaptiveTiers[topicKey]) {
+    return adaptiveTiers[topicKey];
+  }
+  if (subjectTiers && subjectTiers[subject]) {
+    return subjectTiers[subject];
+  }
+  return 'Average';
+}
+
 /**
- * Checks if a lesson is locked based on strict 1:1 progression sequence.
+ * Checks if a lesson is locked based on 1:1 attempt-based progression sequence.
+ * Students are allowed to proceed to the next lesson even after failing,
+ * while their adaptive difficulty tier carries forward to match their progress.
+ *
  * A lesson is unlocked if:
- * 1. It's the first lesson in the subject sequence.
- * 2. Or, the student passed the previous lesson in the sequence with >= 75% score (DepEd standard).
- * 3. Or, the grade of the lesson is strictly less than the student's specified (preferred) grade.
- * 4. Or, the grade of the lesson equals the student's specified grade, and the previous lesson is of a lower grade level (bypass lower grade requirements).
+ * 1. It's the first lesson in the sequence.
+ * 2. Or, the student has attempted (logged at least 1 progress entry for) the previous lesson.
+ * 3. Or (for built-in sequence), the lesson's grade is below preferredGrade or is the first lesson at preferredGrade.
  */
 export function isLessonLocked(
   subject: string,
@@ -222,17 +241,16 @@ export function isLessonLocked(
     // If the topic is not even in the sequence, let it be unlocked
     if (index <= 0) return false;
 
-    // The student needs to pass the previous lesson in the custom sequence with >= 75%
+    // Unlock as soon as the student has attempted the previous lesson (pass or fail)
     const prevLesson = customSequence[index - 1];
-    const hasPassedPrev = studentProgress.some(
+    const hasAttemptedPrev = studentProgress.some(
       (p) =>
         p.subject === prevLesson.subject &&
         p.gradeLevel === prevLesson.gradeLevel &&
         p.topic === prevLesson.topic &&
-        p.totalQuestions > 0 &&
-        (p.score / p.totalQuestions) >= 0.75
+        p.totalQuestions > 0
     );
-    return !hasPassedPrev;
+    return !hasAttemptedPrev;
   }
 
   const seq = LESSON_SEQUENCE[subject];
@@ -242,15 +260,14 @@ export function isLessonLocked(
   if (index <= 0) return false;
 
   const prevLesson = seq[index - 1];
-  const hasPassedPrev = studentProgress.some(
+  const hasAttemptedPrev = studentProgress.some(
     (p) =>
       p.subject === subject &&
       p.gradeLevel === prevLesson.grade &&
       p.topic === prevLesson.topic &&
-      p.totalQuestions > 0 &&
-      (p.score / p.totalQuestions) >= 0.75
+      p.totalQuestions > 0
   );
-  if (hasPassedPrev) return false;
+  if (hasAttemptedPrev) return false;
 
   if (gradeLevel < preferredGrade) return false;
 

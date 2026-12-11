@@ -1,4 +1,4 @@
-import { shuffle, calculateNextDifficulty, evaluateRemediationRouting, isLessonLocked, DifficultyTier } from './engine';
+import { shuffle, calculateNextDifficulty, evaluateRemediationRouting, isLessonLocked, resolveAdaptiveTier, DifficultyTier } from './engine';
 
 describe('Algorithmic Engine (Mobile)', () => {
   
@@ -110,6 +110,19 @@ describe('Algorithmic Engine (Mobile)', () => {
       expect(isLessonLocked('Mathematics', 5, 'Decimals', mockProgress, 4)).toBe(false);
     });
 
+    test('should return false for the next lesson in the sequence even if the previous one was failed', () => {
+      const failedProgress = [
+        {
+          subject: 'Mathematics',
+          gradeLevel: 4,
+          topic: 'Fractions',
+          score: 3,
+          totalQuestions: 10,
+        },
+      ];
+      expect(isLessonLocked('Mathematics', 5, 'Decimals', failedProgress, 4)).toBe(false);
+    });
+
     test('should enforce chronological sequence locking when itemBank contains orderIndex', () => {
       const mockItemBank = {
         Mathematics: {
@@ -145,6 +158,35 @@ describe('Algorithmic Engine (Mobile)', () => {
 
       // Passed Fractions -> Decimals should be unlocked
       expect(isLessonLocked('Mathematics', 5, 'Decimals', mockProgress, 5, mockItemBank)).toBe(false);
+    });
+  });
+
+  describe('resolveAdaptiveTier()', () => {
+    test('should prefer topic-specific tier when present', () => {
+      const tier = resolveAdaptiveTier(
+        { Mathematics_5_Decimals: 'Difficult' },
+        { Mathematics: 'Easy' },
+        'Mathematics',
+        5,
+        'Decimals'
+      );
+      expect(tier).toBe('Difficult');
+    });
+
+    test('should inherit carried-over subject tier for new topics', () => {
+      const tier = resolveAdaptiveTier(
+        { Mathematics_4_Fractions: 'Easy' },
+        { Mathematics: 'Easy' },
+        'Mathematics',
+        5,
+        'Decimals'
+      );
+      expect(tier).toBe('Easy');
+    });
+
+    test('should default to Average when no topic or subject tier exists', () => {
+      const tier = resolveAdaptiveTier({}, {}, 'Mathematics', 4, 'Fractions');
+      expect(tier).toBe('Average');
     });
   });
 });

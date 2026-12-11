@@ -192,13 +192,13 @@ export function LessonsScreen() {
         );
         if (index > 0) {
           const prevLesson = customSequence[index - 1];
-          prevLessonText = `Score 80%+ in Grade ${prevLesson.gradeLevel} ${prevLesson.topic} (${prevLesson.subject}) first!`;
+          prevLessonText = `Complete Grade ${prevLesson.gradeLevel} ${prevLesson.topic} (${prevLesson.subject}) first!`;
         }
       } else {
         const index = seq.findIndex((item) => item.grade === gradeLevel && item.topic === topic);
         if (index > 0) {
           const prevLesson = seq[index - 1];
-          prevLessonText = `Score 80%+ in Grade ${prevLesson.grade} ${prevLesson.topic} first!`;
+          prevLessonText = `Complete Grade ${prevLesson.grade} ${prevLesson.topic} first!`;
         }
       }
 
@@ -406,7 +406,7 @@ export function LessonsScreen() {
                   );
                   if (index > 0) {
                     const prevLesson = customSequence[index - 1];
-                    lockReason = `Pass ${prevLesson.topic} first`;
+                    lockReason = `Complete ${prevLesson.topic} first`;
                   } else {
                     lockReason = 'Locked';
                   }
@@ -415,7 +415,7 @@ export function LessonsScreen() {
                   const index = seq.findIndex((item) => item.grade === gradeLevel && item.topic === topic);
                   if (index > 0) {
                     const prevLesson = seq[index - 1];
-                    lockReason = `Score 80%+ in Grade ${prevLesson.grade} ${prevLesson.topic} first`;
+                    lockReason = `Complete Grade ${prevLesson.grade} ${prevLesson.topic} first`;
                   } else {
                     lockReason = 'Locked';
                   }
