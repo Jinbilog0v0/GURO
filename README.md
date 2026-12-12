@@ -20,9 +20,10 @@ The platform is divided into three primary components:
 * **Parent View:** Allows parents to register student accounts, retrieve credentials, and view interactive progress heatmaps and milestone badge cases.
 
 ### 3. Guro-Mobile Client
-* **Framework:** Expo and React Native.
+* **Framework:** Expo and React Native (`v1.0.5`).
 * **Offline-First:** Implements offline SQLite databases to cache lessons and track progress without internet dependencies. Telemetry is queued locally and synced when online.
 * **State Management:** Zustand state store with AsyncStorage persistence to survive cold restarts.
+* **OTA Updates & Diagnostics:** Integrated with `expo-updates` and EAS Update, featuring an in-app patch notes modal and a branded version/channel status dialog across Student, Parent, and Teacher settings.
 
 ---
 
@@ -99,7 +100,8 @@ For local development and testing, default credentials can be seeded via `php ar
 | Role | Email | Password | Details / Notes |
 | :--- | :--- | :--- | :--- |
 | **Developer / Admin** | `nealjeanclaro@guro.dev` | `JinBilog0v0` | Full administrative & dev controls (`Admin Passkey: GURO_ADMIN_SECRET_2026`) |
-| **Teacher** | `teacher@guro.dev` | `Password123` | Approved teacher account with classroom management & SF9 generation |
+| **Teacher (Default)** | `teacher@guro.dev` | `Password123` | Approved teacher account with classroom management & SF9 generation |
+| **Teacher (Zamboanga Demo)** | `teacher@zamboanga.deped.gov.ph` | `Teacher2026!` | Seeded Grade 6 classroom & Mathematics/English item bank (`marlene.acosta@guro.app` also supported) |
 | **Parent** | `parent@guro.dev` | `Password123` | Pre-linked parent profile with student progress telemetry access |
 
 ---
