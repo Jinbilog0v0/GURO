@@ -338,7 +338,15 @@ export function SettingsScreen({ navigation }: Props) {
       } else {
         const msg = result.reason || 'App is up to date!';
         setUpdateStatusText(msg);
-        toast.success(msg);
+        if (appUpdate?.showUpdateStatusModal) {
+          appUpdate.showUpdateStatusModal({
+            variant: 'up-to-date',
+            title: "You're Up to Date!",
+            message: msg,
+          });
+        } else {
+          toast.success(msg);
+        }
       }
     } catch (e: any) {
       setUpdateStatusText('Error checking updates');

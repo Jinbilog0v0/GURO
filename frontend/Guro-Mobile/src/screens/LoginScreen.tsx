@@ -51,9 +51,6 @@ const GuroLogoGraphic = () => (
       style={{ width: '100%', height: '100%' }}
       resizeMode="cover"
     />
-    <View style={{ position: 'absolute', top: 2, right: 2 }}>
-      <Sparkles size={11} color="#F59E0B" />
-    </View>
   </View>
 );
 

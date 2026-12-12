@@ -34,6 +34,7 @@ import { SyncBadge } from '../components/shared/SyncBadge';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { styles } from '../styles/ParentDashboard.styles';
 import { getAppVersionFooter } from '../constants/appVersion';
+import { useOptionalAppUpdate } from '../context/AppUpdateContext';
 import {
   checkForAppUpdate,
   fetchAndApplyAppUpdate,
@@ -134,6 +135,7 @@ export function ParentDashboard({ navigation }: Props) {
   const [chatHeaderHeight, setChatHeaderHeight] = useState<number>(88);
 
   // OTA Updates State
+  const appUpdate = useOptionalAppUpdate();
   const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
   const [updateStatusText, setUpdateStatusText] = useState<string | null>(null);
 
@@ -155,7 +157,15 @@ export function ParentDashboard({ navigation }: Props) {
       } else {
         const msg = result.reason || 'App is up to date!';
         setUpdateStatusText(msg);
-        toast.success(msg);
+        if (appUpdate?.showUpdateStatusModal) {
+          appUpdate.showUpdateStatusModal({
+            variant: 'up-to-date',
+            title: "You're Up to Date!",
+            message: msg,
+          });
+        } else {
+          toast.success(msg);
+        }
       }
     } catch {
       setUpdateStatusText('Error checking updates');
@@ -3101,10 +3111,10 @@ export function ParentDashboard({ navigation }: Props) {
           </TouchableOpacity>
         </GlassCard>
 
-        {/* Exit Parent Portal button */}
-        <SecondaryButton
-          label="Exit Parent Portal"
-          icon={<LogOut size={16} color={Colors.textMuted} style={{ marginRight: 6 }} />}
+        {/* Exit / Log Out Parent Portal button */}
+        <DangerButton
+          label={isPinMode ? 'Exit Parent Portal' : 'Log Out of Parent Account'}
+          icon={<LogOut size={16} color={Colors.dangerText} style={{ marginRight: 6 }} />}
           onPress={() => setShowExitPortalConfirm(true)}
           style={{ marginTop: Spacing.md }}
         />

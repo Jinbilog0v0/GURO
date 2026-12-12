@@ -76,9 +76,9 @@ class ZamboangaGrade6AcostaSeeder extends Seeder
             ]
         );
 
-        // Also ensure fallback teacher@guro.dev is available, approved, and accepts Teacher2026!
+        // Also ensure fallback teacher@guro.dev is available, approved, and keeps default Password123
         User::where('email', 'teacher@guro.dev')->update([
-            'password_hash' => $teacherHash,
+            'password_hash' => $this->hashPassword('Password123'),
             'verification_status' => 'approved',
             'school_name' => 'Zamboanga Central School',
             'school_id_number' => '199006',

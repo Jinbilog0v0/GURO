@@ -13,7 +13,7 @@ export const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: Spacing.md,
-    paddingBottom: Spacing['4xl'],
+    paddingBottom: 96,
     gap: Spacing.md,
   },
 

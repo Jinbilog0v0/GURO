@@ -275,11 +275,14 @@ export function TeacherDashboardScreen() {
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    if (!isPinMode) {
-      await fetchTeacherClassrooms();
-      await fetchClassroomTelemetry();
+    try {
+      if (!isPinMode) {
+        await fetchTeacherClassrooms();
+        await fetchClassroomTelemetry();
+      }
+    } finally {
+      setRefreshing(false);
     }
-    setRefreshing(false);
   };
 
   const fetchTeacherClassrooms = async () => {
@@ -1500,81 +1503,90 @@ export function TeacherDashboardScreen() {
                                       {/* Quick Ingest / Action Bar */}
                                       <View
                                         style={{
-                                          flexDirection: 'row',
-                                          alignItems: 'center',
-                                          justifyContent: 'space-between',
-                                          flexWrap: 'wrap',
-                                          gap: Spacing.xs,
                                           backgroundColor: '#FFFFFF',
-                                          padding: Spacing.xs,
+                                          padding: Spacing.sm,
                                           borderRadius: Radius.sm,
                                           borderWidth: 1,
                                           borderColor: Colors.border,
+                                          gap: Spacing.xs,
                                         }}
                                       >
-                                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, minWidth: 110 }}>
-                                          <Text style={{ fontFamily: Fonts.body, fontSize: 11, color: Colors.textMuted }} numberOfLines={1}>
+                                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.xs }}>
+                                          <Text
+                                            style={{ fontFamily: Fonts.body, fontSize: 12, color: Colors.textMuted, flex: 1, flexShrink: 1 }}
+                                            numberOfLines={1}
+                                          >
                                             Topic: <Text style={{ fontFamily: Fonts.bodyBold, color: Colors.textMain }}>{topicName}</Text>
                                           </Text>
                                           {hasStudy && (
                                             <View
                                               style={{
-                                                backgroundColor: 'rgba(6,182,212,0.1)',
-                                                borderColor: 'rgba(6,182,212,0.25)',
+                                                backgroundColor: 'rgba(14,116,144,0.1)',
+                                                borderColor: 'rgba(14,116,144,0.28)',
                                                 borderWidth: 1,
-                                                paddingHorizontal: 6,
-                                                paddingVertical: 2,
+                                                paddingHorizontal: 8,
+                                                paddingVertical: 3,
                                                 borderRadius: Radius.full,
                                                 flexDirection: 'row',
                                                 alignItems: 'center',
-                                                gap: 3,
+                                                gap: 4,
+                                                flexShrink: 0,
                                               }}
                                             >
-                                              <BookOpenText size={10} color={Colors.accentSecondary} />
-                                              <Text style={{ fontFamily: Fonts.bodyBold, fontSize: 10, color: Colors.accentSecondary }}>
+                                              <BookOpenText size={11} color="#0E7490" />
+                                              <Text style={{ fontFamily: Fonts.bodyBold, fontSize: 10.5, color: '#0E7490' }}>
                                                 Guide
                                               </Text>
                                             </View>
                                           )}
                                         </View>
-                                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, flexShrink: 0 }}>
+                                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
                                           <TouchableOpacity
                                             onPress={() => handleIngestForTopic(topicName, subjName, gradeKey)}
                                             activeOpacity={0.8}
+                                            accessibilityRole="button"
+                                            accessibilityLabel={`AI Ingest for ${topicName}`}
                                             style={{
-                                              backgroundColor: 'rgba(17,66,142,0.1)',
+                                              flex: 1,
+                                              minHeight: 38,
+                                              backgroundColor: 'rgba(17,66,142,0.08)',
                                               borderWidth: 1,
                                               borderColor: Colors.accentPrimary,
                                               borderRadius: Radius.sm,
-                                              paddingHorizontal: Spacing.xs,
-                                              paddingVertical: 4,
+                                              paddingHorizontal: Spacing.sm,
+                                              paddingVertical: 8,
                                               flexDirection: 'row',
                                               alignItems: 'center',
-                                              gap: 3,
+                                              justifyContent: 'center',
+                                              gap: 5,
                                             }}
                                           >
-                                            <Zap size={11} color={Colors.accentPrimary} />
-                                            <Text style={{ fontFamily: Fonts.bodyBold, fontSize: 10, color: Colors.accentPrimary }}>
+                                            <Zap size={13} color={Colors.accentPrimary} />
+                                            <Text style={{ fontFamily: Fonts.bodyBold, fontSize: 12, color: Colors.accentPrimary }}>
                                               AI Ingest
                                             </Text>
                                           </TouchableOpacity>
                                           <TouchableOpacity
                                             onPress={() => handleDeleteTopic(subjName, gradeKey, topicName)}
                                             activeOpacity={0.8}
+                                            accessibilityRole="button"
+                                            accessibilityLabel={`Delete ${topicName}`}
                                             style={{
-                                              backgroundColor: 'rgba(220,38,38,0.1)',
+                                              minHeight: 38,
+                                              backgroundColor: 'rgba(160,19,34,0.08)',
                                               borderWidth: 1,
                                               borderColor: Colors.danger,
                                               borderRadius: Radius.sm,
-                                              paddingHorizontal: Spacing.xs,
-                                              paddingVertical: 4,
+                                              paddingHorizontal: Spacing.md,
+                                              paddingVertical: 8,
                                               flexDirection: 'row',
                                               alignItems: 'center',
-                                              gap: 3,
+                                              justifyContent: 'center',
+                                              gap: 5,
                                             }}
                                           >
-                                            <Trash2 size={11} color={Colors.danger} />
-                                            <Text style={{ fontFamily: Fonts.bodyBold, fontSize: 10, color: Colors.danger }}>
+                                            <Trash2 size={13} color={Colors.danger} />
+                                            <Text style={{ fontFamily: Fonts.bodyBold, fontSize: 12, color: Colors.danger }}>
                                               Delete
                                             </Text>
                                           </TouchableOpacity>
@@ -1587,29 +1599,32 @@ export function TeacherDashboardScreen() {
                                           style={{
                                             backgroundColor: '#F0FDFA',
                                             borderWidth: 1,
-                                            borderColor: 'rgba(6,182,212,0.25)',
+                                            borderColor: 'rgba(14,116,144,0.28)',
                                             borderRadius: Radius.sm,
-                                            padding: Spacing.sm,
-                                            gap: 4,
+                                            padding: Spacing.md,
+                                            gap: 6,
                                           }}
                                         >
-                                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                                            <BookOpenText size={13} color={Colors.accentSecondary} />
-                                            <Text style={{ fontFamily: Fonts.bodyBold, fontSize: 11, color: Colors.accentSecondary }}>
+                                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                                            <BookOpenText size={15} color="#0E7490" />
+                                            <Text style={{ fontFamily: Fonts.bodyBold, fontSize: 13, color: '#0E7490' }}>
                                               Study Guide Summary
                                             </Text>
                                           </View>
                                           {topicNode.studyContent.introduction && (
-                                            <Text style={{ fontFamily: Fonts.body, fontSize: 11, color: Colors.textDark, lineHeight: 16 }}>
+                                            <Text style={{ fontFamily: Fonts.body, fontSize: 13, color: '#1E293B', lineHeight: 19 }}>
                                               {topicNode.studyContent.introduction}
                                             </Text>
                                           )}
                                           {Array.isArray(topicNode.studyContent.summary) && topicNode.studyContent.summary.length > 0 && (
-                                            <View style={{ marginTop: 2, gap: 2 }}>
+                                            <View style={{ marginTop: 2, gap: 4 }}>
                                               {topicNode.studyContent.summary.map((pt: string, pIdx: number) => (
-                                                <Text key={pIdx} style={{ fontFamily: Fonts.body, fontSize: 10.5, color: Colors.textMuted }}>
-                                                  • {pt}
-                                                </Text>
+                                                <View key={pIdx} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
+                                                  <Text style={{ fontFamily: Fonts.bodyBold, fontSize: 12.5, lineHeight: 18, color: '#0E7490' }}>•</Text>
+                                                  <Text style={{ fontFamily: Fonts.body, fontSize: 12.5, lineHeight: 18, color: '#334155', flex: 1 }}>
+                                                    {pt}
+                                                  </Text>
+                                                </View>
                                               ))}
                                             </View>
                                           )}
@@ -1700,13 +1715,13 @@ export function TeacherDashboardScreen() {
                                               </View>
 
                                               {/* Question Prompt */}
-                                              <Text style={{ fontFamily: Fonts.bodyBold, fontSize: 12, color: Colors.textMain, lineHeight: 17 }}>
+                                              <Text style={{ fontFamily: Fonts.bodyBold, fontSize: 13.5, color: Colors.textMain, lineHeight: 20 }}>
                                                 {q.questionText}
                                               </Text>
 
                                               {/* Multiple Choice Options */}
                                               {Array.isArray(q.options) && q.options.length > 0 && (
-                                                <View style={{ gap: 4, marginTop: 2 }}>
+                                                <View style={{ gap: 6, marginTop: 2 }}>
                                                   {q.options.map((opt, oIdx) => {
                                                     const isCorrect = String(opt).trim() === String(q.correctAnswer).trim();
                                                     return (
@@ -1715,37 +1730,38 @@ export function TeacherDashboardScreen() {
                                                         style={{
                                                           flexDirection: 'row',
                                                           alignItems: 'center',
-                                                          paddingHorizontal: 8,
-                                                          paddingVertical: 4,
-                                                          borderRadius: 4,
-                                                          backgroundColor: isCorrect ? 'rgba(22,163,74,0.08)' : '#F8FAFC',
+                                                          paddingHorizontal: 10,
+                                                          paddingVertical: 8,
+                                                          borderRadius: Radius.sm,
+                                                          backgroundColor: isCorrect ? 'rgba(22,163,74,0.1)' : '#F8FAFC',
                                                           borderWidth: 1,
-                                                          borderColor: isCorrect ? 'rgba(22,163,74,0.3)' : Colors.border,
-                                                          gap: 6,
+                                                          borderColor: isCorrect ? 'rgba(22,163,74,0.35)' : Colors.border,
+                                                          gap: 8,
                                                         }}
                                                       >
                                                         <Text
                                                           style={{
                                                             fontFamily: Fonts.mono,
-                                                            fontSize: 11,
-                                                            color: isCorrect ? Colors.success : Colors.textMuted,
+                                                            fontSize: 12,
+                                                            color: isCorrect ? '#15803D' : Colors.textMuted,
                                                             fontWeight: 'bold',
                                                           }}
                                                         >
                                                           {String.fromCharCode(65 + oIdx)}.
                                                         </Text>
-                                                        <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, gap: 4 }}>
+                                                        <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, gap: 6 }}>
                                                           <Text
                                                             style={{
                                                               fontFamily: isCorrect ? Fonts.bodyBold : Fonts.body,
-                                                              fontSize: 11,
-                                                              color: isCorrect ? Colors.success : Colors.textDark,
+                                                              fontSize: 12.5,
+                                                              lineHeight: 18,
+                                                              color: isCorrect ? '#15803D' : '#1E293B',
                                                               flex: 1,
                                                             }}
                                                           >
                                                             {opt}
                                                           </Text>
-                                                          {isCorrect && <Check size={12} color={Colors.success} strokeWidth={3} />}
+                                                          {isCorrect && <Check size={14} color="#15803D" strokeWidth={2.75} />}
                                                         </View>
                                                       </View>
                                                     );
@@ -1776,12 +1792,12 @@ export function TeacherDashboardScreen() {
                                                     backgroundColor: '#F1F5F9',
                                                     borderWidth: 1,
                                                     borderColor: Colors.border,
-                                                    borderRadius: 4,
-                                                    padding: 6,
+                                                    borderRadius: Radius.sm,
+                                                    padding: Spacing.sm,
                                                     marginTop: 2,
                                                   }}
                                                 >
-                                                  <Text style={{ fontFamily: Fonts.body, fontSize: 10.5, color: Colors.textMuted, fontStyle: 'italic', lineHeight: 15 }}>
+                                                  <Text style={{ fontFamily: Fonts.body, fontSize: 12, color: '#334155', lineHeight: 17 }}>
                                                     <Text style={{ fontFamily: Fonts.bodyBold, color: Colors.textMain }}>Explanation: </Text>
                                                     {typeof q.feedback === 'object' ? q.feedback?.en || q.feedback?.fil || JSON.stringify(q.feedback) : q.feedback}
                                                   </Text>

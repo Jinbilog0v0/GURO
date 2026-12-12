@@ -5,7 +5,6 @@
  */
 
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
-import { Alert, Platform } from 'react-native';
 import * as Updates from 'expo-updates';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { APP_VERSION, APP_BUILD_NUMBER } from '../constants/appVersion';
@@ -13,6 +12,13 @@ import { PATCH_NOTES_HISTORY, PatchNoteItem } from '../constants/patchNotes';
 import { useAppStore } from '../store/useAppStore';
 
 const LAST_SEEN_VERSION_KEY = '@guro_last_seen_patch_version';
+
+export interface UpdateStatusModalState {
+  visible: boolean;
+  variant: 'up-to-date' | 'info' | 'error' | 'staged';
+  title: string;
+  message: string;
+}
 
 export interface AppUpdateContextValue {
   currentVersion: string;
@@ -23,6 +29,9 @@ export interface AppUpdateContextValue {
   updateManifest: any;
   showUpdateModal: boolean;
   setShowUpdateModal: (show: boolean) => void;
+  updateStatusModal?: UpdateStatusModalState | null;
+  showUpdateStatusModal?: (modal: Omit<UpdateStatusModalState, 'visible'>) => void;
+  dismissUpdateStatusModal?: () => void;
   showNewPatchBanner: boolean;
   markPatchNotesAsSeen: () => Promise<void>;
   checkForAppUpdate: (isManual?: boolean) => Promise<{ isAvailable: boolean; manifest?: any; error?: any }>;
@@ -43,12 +52,21 @@ export function AppUpdateProvider({ children }: AppUpdateProviderProps) {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [updateManifest, setUpdateManifest] = useState<any>(null);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
+  const [updateStatusModal, setUpdateStatusModal] = useState<UpdateStatusModalState | null>(null);
   const [showNewPatchBanner, setShowNewPatchBanner] = useState(false);
   const [activePatchNotes, setActivePatchNotes] = useState<PatchNoteItem>(
     PATCH_NOTES_HISTORY.find((p) => p.version === APP_VERSION) || PATCH_NOTES_HISTORY[0]
   );
 
   const addLog = useAppStore((state) => state.addLog);
+
+  const showUpdateStatusModal = useCallback((modal: Omit<UpdateStatusModalState, 'visible'>) => {
+    setUpdateStatusModal({ ...modal, visible: true });
+  }, []);
+
+  const dismissUpdateStatusModal = useCallback(() => {
+    setUpdateStatusModal(null);
+  }, []);
 
   // Check if a new version patch was applied or never seen before
   useEffect(() => {
@@ -79,10 +97,11 @@ export function AppUpdateProvider({ children }: AppUpdateProviderProps) {
     if (__DEV__) {
       addLog(`[EAS Update] Check skipped in __DEV__ environment. Current version: v${APP_VERSION}`);
       if (isManual) {
-        Alert.alert(
-          'Dev Environment',
-          `Running on Expo Dev Server. EAS Updates operate on standalone APK / Preview builds. Current version: v${APP_VERSION} (Build ${APP_BUILD_NUMBER}).`
-        );
+        showUpdateStatusModal({
+          variant: 'info',
+          title: 'Development Runtime',
+          message: `Running on Expo Dev Server. Over-the-air updates apply to standalone preview and release builds (v${APP_VERSION} • Build ${APP_BUILD_NUMBER}).`,
+        });
       }
       return { isAvailable: false };
     }
@@ -91,10 +110,11 @@ export function AppUpdateProvider({ children }: AppUpdateProviderProps) {
     if (!Updates.isEnabled) {
       addLog(`[EAS Update] Updates not enabled in current runtime. Current version: v${APP_VERSION}`);
       if (isManual) {
-        Alert.alert(
-          'Updates Disabled',
-          `EAS Updates are not enabled in this runtime. Current version: v${APP_VERSION}.`
-        );
+        showUpdateStatusModal({
+          variant: 'info',
+          title: 'Updates Unavailable',
+          message: `Over-the-air updates are not enabled in this runtime build (v${APP_VERSION} • Build ${APP_BUILD_NUMBER}).`,
+        });
       }
       return { isAvailable: false };
     }
@@ -122,10 +142,11 @@ export function AppUpdateProvider({ children }: AppUpdateProviderProps) {
         addLog(`[EAS Update] App is already up-to-date on v${APP_VERSION}.`);
         setUpdateAvailable(false);
         if (isManual) {
-          Alert.alert(
-            'App Up to Date',
-            `You are running the latest version of GURO (v${APP_VERSION} Build ${APP_BUILD_NUMBER}).`
-          );
+          showUpdateStatusModal({
+            variant: 'up-to-date',
+            title: "You're Up to Date!",
+            message: `You are running the latest version of GURO (v${APP_VERSION} • Build ${APP_BUILD_NUMBER}).`,
+          });
         }
         return { isAvailable: false };
       }
@@ -133,13 +154,17 @@ export function AppUpdateProvider({ children }: AppUpdateProviderProps) {
       const errMsg = error?.message || 'Could not reach update server. Check your internet connection.';
       addLog(`[EAS Update Error] ${errMsg}`);
       if (isManual) {
-        Alert.alert('Update Check Failed', errMsg);
+        showUpdateStatusModal({
+          variant: 'error',
+          title: 'Update Check Failed',
+          message: errMsg,
+        });
       }
       return { isAvailable: false, error };
     } finally {
       setIsChecking(false);
     }
-  }, [addLog]);
+  }, [addLog, showUpdateStatusModal]);
 
   // Download and apply the update immediately
   const applyUpdateNow = useCallback(async () => {
@@ -160,17 +185,25 @@ export function AppUpdateProvider({ children }: AppUpdateProviderProps) {
         await Updates.reloadAsync();
       } else {
         setShowUpdateModal(false);
-        Alert.alert('Update Staged', 'The update will apply automatically on the next launch.');
+        showUpdateStatusModal({
+          variant: 'staged',
+          title: 'Update Ready',
+          message: 'The update is staged and will apply automatically on the next app launch.',
+        });
       }
     } catch (error: any) {
       const errMsg = error?.message || 'Could not download the update. Please try again later.';
       addLog(`[EAS Update Error] ${errMsg}`);
-      Alert.alert('Download Failed', errMsg);
+      showUpdateStatusModal({
+        variant: 'error',
+        title: 'Download Failed',
+        message: errMsg,
+      });
     } finally {
       setIsDownloading(false);
       setShowUpdateModal(false);
     }
-  }, [addLog]);
+  }, [addLog, showUpdateStatusModal]);
 
   // Auto-check once on app launch (delayed 4s so UI is responsive first)
   useEffect(() => {
@@ -191,6 +224,9 @@ export function AppUpdateProvider({ children }: AppUpdateProviderProps) {
         updateManifest,
         showUpdateModal,
         setShowUpdateModal,
+        updateStatusModal,
+        showUpdateStatusModal,
+        dismissUpdateStatusModal,
         showNewPatchBanner,
         markPatchNotesAsSeen,
         checkForAppUpdate,
@@ -210,4 +246,8 @@ export function useAppUpdate(): AppUpdateContextValue {
     throw new Error('useAppUpdate must be used within an AppUpdateProvider');
   }
   return context;
+}
+
+export function useOptionalAppUpdate(): AppUpdateContextValue | null {
+  return useContext(AppUpdateContext);
 }

@@ -28,6 +28,7 @@ import { Badge } from '../components/ui/Badge';
 import { SyncBadge } from '../components/shared/SyncBadge';
 import { styles } from '../styles/TeacherDashboard.styles';
 import { getAppVersionFooter } from '../constants/appVersion';
+import { useOptionalAppUpdate } from '../context/AppUpdateContext';
 import {
   checkForAppUpdate,
   fetchAndApplyAppUpdate,
@@ -66,6 +67,7 @@ export function TeacherSettingsScreen() {
   const [fullHistoryVisible, setFullHistoryVisible] = useState(false);
 
   // OTA Updates State
+  const appUpdate = useOptionalAppUpdate();
   const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
   const [updateStatusText, setUpdateStatusText] = useState<string | null>(null);
 
@@ -87,7 +89,15 @@ export function TeacherSettingsScreen() {
       } else {
         const msg = result.reason || 'App is up to date!';
         setUpdateStatusText(msg);
-        toast.success(msg);
+        if (appUpdate?.showUpdateStatusModal) {
+          appUpdate.showUpdateStatusModal({
+            variant: 'up-to-date',
+            title: "You're Up to Date!",
+            message: msg,
+          });
+        } else {
+          toast.success(msg);
+        }
       }
     } catch {
       setUpdateStatusText('Error checking updates');

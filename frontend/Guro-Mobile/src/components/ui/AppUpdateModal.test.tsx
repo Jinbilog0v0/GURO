@@ -105,4 +105,36 @@ describe('AppUpdateModal', () => {
     expect(findTextInJSON(json, 'Updating GURO...')).toBe(true);
     expect(findTextInJSON(json, 'Installing update package (0s downtime)...')).toBe(true);
   });
+
+  it('renders custom up-to-date status modal and dismisses on Got It press', () => {
+    const dismissMock = jest.fn();
+
+    jest.spyOn(AppUpdateContextModule, 'useAppUpdate').mockReturnValue({
+      ...baseMockContext,
+      showUpdateModal: false,
+      updateStatusModal: {
+        visible: true,
+        variant: 'up-to-date',
+        title: "You're Up to Date!",
+        message: 'You are running the latest version of GURO (v1.0.5 • Build 26).',
+      },
+      dismissUpdateStatusModal: dismissMock,
+    });
+
+    let root: any;
+    act(() => {
+      root = renderer.create(<AppUpdateModal />);
+    });
+
+    const json = root.toJSON();
+    expect(findTextInJSON(json, "You're Up to Date!")).toBe(true);
+    expect(findTextInJSON(json, 'Installed Version')).toBe(true);
+    expect(findTextInJSON(json, 'Got It')).toBe(true);
+
+    const gotItBtn = root.root.findByProps({ accessibilityLabel: 'Dismiss version status' });
+    act(() => {
+      gotItBtn.props.onPress();
+    });
+    expect(dismissMock).toHaveBeenCalledTimes(1);
+  });
 });

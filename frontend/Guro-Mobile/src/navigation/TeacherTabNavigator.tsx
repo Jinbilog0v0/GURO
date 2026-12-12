@@ -104,10 +104,11 @@ function CustomGCashChatButton({ onPress, accessibilityState }: CustomGCashTabBu
         )}
       </View>
       <Text
+        numberOfLines={1}
         style={{
-          fontFamily: Fonts.bodyBold,
-          fontSize: 10,
-          color: isSelected ? Colors.accentPrimary : Colors.textDark,
+          fontFamily: Fonts.bodySemiBold,
+          fontSize: 11,
+          color: isSelected ? Colors.accentPrimary : Colors.textMuted,
           marginTop: 2,
         }}
       >
@@ -156,10 +157,13 @@ export function TeacherTabNavigator() {
               overflow: 'visible',
             },
         tabBarActiveTintColor: Colors.accentPrimary,
-        tabBarInactiveTintColor: Colors.textDark,
+        tabBarInactiveTintColor: Colors.textMuted,
+        tabBarItemStyle: {
+          paddingHorizontal: 0,
+        },
         tabBarLabelStyle: {
           fontFamily: Fonts.bodySemiBold,
-          fontSize: FontSizes.xs,
+          fontSize: 11,
           marginTop: 2,
         },
       }}
@@ -192,7 +196,7 @@ export function TeacherTabNavigator() {
         name="Builder"
         component={TeacherLessonBuilderScreen}
         options={{
-          tabBarLabel: 'Lesson Builder',
+          tabBarLabel: 'Builder',
           tabBarIcon: ({ color, size }) => <PenLine size={size - 2} color={color} />,
         }}
       />
