@@ -41,6 +41,7 @@ import {
   XCircle,
   Check,
   FileEdit,
+  Target,
 } from 'lucide-react-native';
 import itemBankData from '../../assets/item_bank.json';
 
@@ -337,6 +338,53 @@ export function StudyScreen({ route, navigation }: Props) {
               <Text style={[styles.cardLabel, { marginBottom: 0 }]}>INTRODUCTION</Text>
             </View>
             <Text style={styles.introText}>{currentItem.data}</Text>
+            {studyContent?.competencies && studyContent.competencies.length > 0 && (
+              <View
+                style={{
+                  marginTop: 14,
+                  padding: 12,
+                  borderRadius: 12,
+                  backgroundColor: 'rgba(17, 66, 142, 0.06)',
+                  borderWidth: 1,
+                  borderColor: 'rgba(17, 66, 142, 0.16)',
+                  gap: 8,
+                }}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Target size={14} color={Colors.accentPrimary} />
+                  <Text style={{ fontFamily: Fonts.bodyBold, fontSize: FontSizes.xs, color: Colors.textMain }}>
+                    LESSON GOALS (EXPECTED OUTCOMES)
+                  </Text>
+                </View>
+                {studyContent.competencies.map((comp: any) => (
+                  <View key={comp.id} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+                    <Badge label={comp.id} variant="indigo" />
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontFamily: Fonts.body, fontSize: FontSizes.xs, color: Colors.textMain, lineHeight: 18 }}>
+                        {comp.description}
+                      </Text>
+                      {(comp.melcCode || comp.bloomLevel) && (
+                        <Text style={{ fontFamily: Fonts.body, fontSize: 10, color: Colors.textMuted, marginTop: 2 }}>
+                          {[comp.melcCode ? `MELC: ${comp.melcCode}` : null, comp.bloomLevel ? `Level: ${comp.bloomLevel}` : null]
+                            .filter(Boolean)
+                            .join('  •  ')}
+                        </Text>
+                      )}
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+            {studyContent?.prerequisites && studyContent.prerequisites.length > 0 && (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 10 }}>
+                <Text style={{ fontFamily: Fonts.bodyBold, fontSize: 10, color: Colors.textMuted }}>
+                  BUILDS ON:
+                </Text>
+                {studyContent.prerequisites.map((pre: string, pIdx: number) => (
+                  <Badge key={pIdx} label={pre} variant="warning" />
+                ))}
+              </View>
+            )}
             {existingPreTest ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(6,182,212,0.1)', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, marginTop: 14 }}>
                 <Sparkles size={14} color={Colors.accentPrimary} />
@@ -381,6 +429,18 @@ export function StudyScreen({ route, navigation }: Props) {
               <Lightbulb size={14} color={Colors.accentPrimary} />
               <Text style={[styles.cardLabel, { marginBottom: 0 }]}>CONCEPT CARD</Text>
             </View>
+            {currentItem.data.competencyId && studyContent?.competencies && (() => {
+              const matched = studyContent.competencies.find((c: any) => c.id === currentItem.data.competencyId);
+              if (!matched) return null;
+              return (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: 'rgba(17, 66, 142, 0.05)' }}>
+                  <Target size={12} color={Colors.accentPrimary} />
+                  <Text style={{ fontFamily: Fonts.bodySemiBold, fontSize: 11, color: Colors.textMuted, flex: 1 }} numberOfLines={1}>
+                    Goal {matched.id}: {matched.description}
+                  </Text>
+                </View>
+              );
+            })()}
             
             <View style={{ backgroundColor: 'rgba(17, 66, 142, 0.04)', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(17, 66, 142, 0.12)', marginBottom: 16 }}>
               <Text style={{ fontFamily: Fonts.display, fontSize: FontSizes.lg, color: Colors.accentPrimary, marginBottom: 8 }}>

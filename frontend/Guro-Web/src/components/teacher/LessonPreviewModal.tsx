@@ -15,8 +15,16 @@ import {
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
+export interface LearningCompetency {
+  id: string;
+  melcCode?: string;
+  description: string;
+  bloomLevel?: string;
+}
+
 export interface QuestionPreviewItem {
   id: string;
+  competencyId?: string;
   difficulty: string;
   category?: string;
   type?: string;
@@ -35,6 +43,7 @@ export interface StudyDefinition {
   term: string;
   definition: string;
   examples?: string[];
+  competencyId?: string;
 }
 
 export interface StudyRefresherItem {
@@ -42,10 +51,13 @@ export interface StudyRefresherItem {
   options?: string[];
   correctAnswer: string;
   explanation?: string;
+  competencyId?: string;
 }
 
 export interface StudyContent {
   introduction?: string;
+  competencies?: LearningCompetency[];
+  prerequisites?: string[];
   definitions?: StudyDefinition[];
   refresherQuiz?: StudyRefresherItem[];
   summary?: string[];
@@ -91,10 +103,12 @@ const StudyMaterialsTab: React.FC<{ studyContent: StudyContent | null; isMath: b
   }
 
   const hasIntro = !!studyContent.introduction;
+  const hasComps = (studyContent.competencies || []).length > 0;
+  const hasPrereqs = (studyContent.prerequisites || []).length > 0;
   const hasDefs = (studyContent.definitions || []).length > 0;
   const hasRefresher = (studyContent.refresherQuiz || []).length > 0;
   const hasSummary = (studyContent.summary || []).length > 0;
-  const hasAny = hasIntro || hasDefs || hasRefresher || hasSummary;
+  const hasAny = hasIntro || hasComps || hasDefs || hasRefresher || hasSummary;
 
   if (!hasAny) {
     return (
@@ -129,6 +143,52 @@ const StudyMaterialsTab: React.FC<{ studyContent: StudyContent | null; isMath: b
                 alt="Lesson visual"
                 className="max-h-48 object-contain w-full"
               />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* DepEd MELC Competencies & Prerequisites */}
+      {(hasComps || hasPrereqs) && (
+        <div className="bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl p-4 flex flex-col gap-3">
+          {hasComps && (
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <CheckCircle2 size={15} className="text-emerald-500" />
+                <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  Learning Competencies (DepEd MELC Aligned)
+                </span>
+              </div>
+              <div className="flex flex-col gap-2">
+                {studyContent.competencies!.map((c) => (
+                  <div key={c.id} className="flex items-start gap-2 text-xs text-[var(--text-main)]">
+                    <span className="shrink-0 px-1.5 py-0.5 rounded bg-[#11428E]/15 text-[#11428E] dark:text-sky-300 font-extrabold text-[10px]">
+                      {c.id}
+                    </span>
+                    <div className="flex-1">
+                      <p className="leading-relaxed">{c.description}</p>
+                      {(c.melcCode || c.bloomLevel) && (
+                        <div className="flex items-center gap-2 mt-1 text-[10px] text-[var(--text-muted)] font-semibold">
+                          {c.melcCode && <span>MELC: {c.melcCode}</span>}
+                          {c.bloomLevel && <span>Bloom&apos;s: {c.bloomLevel}</span>}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {hasPrereqs && (
+            <div className="pt-2 border-t border-[var(--border-color)] flex items-center gap-2 flex-wrap">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                Prerequisites:
+              </span>
+              {studyContent.prerequisites!.map((p, idx) => (
+                <span key={idx} className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-300 border border-amber-500/20">
+                  {p}
+                </span>
+              ))}
             </div>
           )}
         </div>

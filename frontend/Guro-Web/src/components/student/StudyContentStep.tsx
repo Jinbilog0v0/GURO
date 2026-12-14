@@ -1,11 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, BookOpen, Calculator, ChevronRight, Lightbulb, ListChecks, AlignLeft, Volume2, Square, Sparkles, CheckCircle2, ChevronLeft, HelpCircle, XCircle } from 'lucide-react';
+import { ArrowLeft, BookOpen, Calculator, ChevronRight, Lightbulb, ListChecks, AlignLeft, Volume2, Square, Sparkles, CheckCircle2, ChevronLeft, HelpCircle, XCircle, Target } from 'lucide-react';
+
+interface LearningCompetency {
+    id: string;
+    melcCode?: string;
+    description: string;
+    bloomLevel?: string;
+}
 
 interface Definition {
     term: string;
     definition: string;
     examples: string[];
     imageUrl?: string;
+    competencyId?: string;
 }
 
 interface RefresherQuestion {
@@ -13,10 +21,13 @@ interface RefresherQuestion {
     options: string[];
     correctAnswer: string;
     explanation: string;
+    competencyId?: string;
 }
 
 interface StudyContent {
     introduction: string;
+    competencies?: LearningCompetency[];
+    prerequisites?: string[];
     definitions: Definition[];
     summary: string[];
     refresherQuiz?: RefresherQuestion[];
@@ -288,9 +299,59 @@ export const StudyContentStep: React.FC<StudyContentStepProps> = ({
                                     </div>
                                     <h2 className="font-extrabold text-[var(--text-main)] text-lg">{currentSlide.title}</h2>
                                 </div>
+                                {currentSlide.data.competencyId && studyContent?.competencies && (() => {
+                                    const matched = studyContent.competencies.find(c => c.id === currentSlide.data.competencyId);
+                                    if (!matched) return null;
+                                    return (
+                                        <div className="flex items-center gap-2 text-[11px] font-bold text-[var(--text-muted)] bg-[var(--bg-main)]/70 border border-[var(--border-color)] rounded-xl px-3 py-1.5">
+                                            <Target className={`size-3.5 shrink-0 ${accentText}`} />
+                                            <span className="truncate">Goal {matched.id}: {matched.description}</span>
+                                        </div>
+                                    );
+                                })()}
                                 <p className="text-[var(--text-main)] text-sm sm:text-base leading-relaxed font-medium mt-2 max-w-prose">
                                     {currentSlide.data}
                                 </p>
+                                {studyContent?.competencies && studyContent.competencies.length > 0 && (
+                                    <div className={`rounded-2xl p-4 border ${accentBorder} ${accentBg} flex flex-col gap-2.5 mt-2`}>
+                                        <div className="flex items-center gap-2">
+                                            <Target className={`size-4 shrink-0 ${accentText}`} />
+                                            <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-main)]">
+                                                Lesson Goals (Expected Outcomes)
+                                            </span>
+                                        </div>
+                                        <ul className="flex flex-col gap-2">
+                                            {studyContent.competencies.map((comp) => (
+                                                <li key={comp.id} className="flex items-start gap-2 text-xs sm:text-sm text-[var(--text-main)]">
+                                                    <span className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] font-extrabold text-white ${accentClass}`}>
+                                                        {comp.id}
+                                                    </span>
+                                                    <div className="flex-1">
+                                                        <span className="font-medium leading-relaxed">{comp.description}</span>
+                                                        {(comp.melcCode || comp.bloomLevel) && (
+                                                            <div className="flex items-center gap-2 mt-0.5 text-[10px] font-bold text-[var(--text-muted)]">
+                                                                {comp.melcCode && <span>MELC: {comp.melcCode}</span>}
+                                                                {comp.bloomLevel && <span>Level: {comp.bloomLevel}</span>}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+                                {studyContent?.prerequisites && studyContent.prerequisites.length > 0 && (
+                                    <div className="flex items-center gap-2 flex-wrap mt-1">
+                                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+                                            Builds on:
+                                        </span>
+                                        {studyContent.prerequisites.map((pre, pIdx) => (
+                                            <span key={pIdx} className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                                                {pre}
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
                                 {currentSlide.imageUrl && (
                                     <div className="w-full max-h-[220px] rounded-2xl overflow-hidden bg-[var(--bg-main)] border border-[var(--border-color)] flex items-center justify-center p-3 mt-4">
                                         <img 
@@ -312,6 +373,16 @@ export const StudyContentStep: React.FC<StudyContentStepProps> = ({
                                     </div>
                                     <h2 className="font-extrabold text-[var(--text-main)] text-lg">{currentSlide.title}</h2>
                                 </div>
+                                {currentSlide.data.competencyId && studyContent?.competencies && (() => {
+                                    const matched = studyContent.competencies.find(c => c.id === currentSlide.data.competencyId);
+                                    if (!matched) return null;
+                                    return (
+                                        <div className="flex items-center gap-2 text-[11px] font-bold text-[var(--text-muted)] bg-[var(--bg-main)]/70 border border-[var(--border-color)] rounded-xl px-3 py-1.5">
+                                            <Target className={`size-3.5 shrink-0 ${accentText}`} />
+                                            <span className="truncate">Goal {matched.id}: {matched.description}</span>
+                                        </div>
+                                    );
+                                })()}
                                 <div className={`rounded-2xl p-5 border mt-2 ${accentBorder} ${accentBg} flex flex-col gap-2`}>
                                     <p className={`font-extrabold text-lg ${accentText}`}>{currentSlide.data.term}</p>
                                     <p className="text-[var(--text-main)] text-sm sm:text-base leading-relaxed font-medium max-w-prose">
@@ -352,6 +423,16 @@ export const StudyContentStep: React.FC<StudyContentStepProps> = ({
                                     </div>
                                     <h2 className="font-extrabold text-[var(--text-main)] text-lg">{currentSlide.title}</h2>
                                 </div>
+                                {currentSlide.data.competencyId && studyContent?.competencies && (() => {
+                                    const matched = studyContent.competencies.find(c => c.id === currentSlide.data.competencyId);
+                                    if (!matched) return null;
+                                    return (
+                                        <div className="flex items-center gap-2 text-[11px] font-bold text-[var(--text-muted)] bg-[var(--bg-main)]/70 border border-[var(--border-color)] rounded-xl px-3 py-1.5">
+                                            <Target className={`size-3.5 shrink-0 ${accentText}`} />
+                                            <span className="truncate">Goal {matched.id}: {matched.description}</span>
+                                        </div>
+                                    );
+                                })()}
                                 <p className="text-[var(--text-main)] text-sm sm:text-base font-extrabold leading-snug mt-2">
                                     {currentSlide.data.questionText}
                                 </p>
@@ -422,6 +503,16 @@ export const StudyContentStep: React.FC<StudyContentStepProps> = ({
                                     </div>
                                     <h2 className="font-extrabold text-[var(--text-main)] text-lg">{currentSlide.title}</h2>
                                 </div>
+                                {currentSlide.data.competencyId && studyContent?.competencies && (() => {
+                                    const matched = studyContent.competencies.find(c => c.id === currentSlide.data.competencyId);
+                                    if (!matched) return null;
+                                    return (
+                                        <div className="flex items-center gap-2 text-[11px] font-bold text-[var(--text-muted)] bg-[var(--bg-main)]/70 border border-[var(--border-color)] rounded-xl px-3 py-1.5">
+                                            <Target className={`size-3.5 shrink-0 ${accentText}`} />
+                                            <span className="truncate">Goal {matched.id}: {matched.description}</span>
+                                        </div>
+                                    );
+                                })()}
                                 <ul className="flex flex-col gap-3.5 mt-3">
                                     {currentSlide.data.map((point: string, idx: number) => (
                                         <li key={idx} className="flex items-start gap-3 bg-[var(--bg-main)]/50 border border-[var(--border-color)] p-3 rounded-2xl">

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Trophy, Star, RefreshCw, LayoutDashboard, CheckCircle2, XCircle, Zap, ArrowLeft, Lightbulb, Lock } from 'lucide-react';
+import { Trophy, Star, RefreshCw, LayoutDashboard, CheckCircle2, XCircle, Zap, ArrowLeft, Lightbulb, Lock, Target } from 'lucide-react';
 
 interface AnsweredQuestion {
     questionText: string;
@@ -7,6 +7,14 @@ interface AnsweredQuestion {
     correctOption: string;
     explanationEn: string;
     isCorrect: boolean;
+    competencyId?: string;
+}
+
+interface LearningCompetency {
+    id: string;
+    melcCode?: string;
+    description: string;
+    bloomLevel?: string;
 }
 
 interface QuizResultsStepProps {
@@ -16,6 +24,7 @@ interface QuizResultsStepProps {
     subject?: string;
     earnedXP?: number;
     answeredQuestions?: AnsweredQuestion[];
+    competencies?: LearningCompetency[];
     showQuizAnswers?: boolean;
     onBackToSubjects: () => void;
     onTryAgain: () => void;
@@ -143,6 +152,7 @@ export const QuizResultsStep: React.FC<QuizResultsStepProps> = ({
     subject,
     earnedXP,
     answeredQuestions = [],
+    competencies = [],
     showQuizAnswers = true,
     onBackToSubjects,
     onTryAgain,
@@ -292,6 +302,53 @@ export const QuizResultsStep: React.FC<QuizResultsStepProps> = ({
 
                 {/* RIGHT COLUMN: Detailed Answer Breakdown (7 columns on desktop) */}
                 <div className="lg:col-span-7 flex flex-col gap-4">
+                    {/* Competency-Level Mastery Breakdown (when aligned competencies exist) */}
+                    {competencies.length > 0 && answeredQuestions.some(q => q.competencyId) && (() => {
+                        const stats = competencies
+                            .map((comp) => {
+                                const matching = answeredQuestions.filter(q => q.competencyId === comp.id);
+                                if (matching.length === 0) return null;
+                                const correct = matching.filter(q => q.isCorrect).length;
+                                const pct = Math.round((correct / matching.length) * 100);
+                                return { comp, correct, total: matching.length, pct };
+                            })
+                            .filter(Boolean) as { comp: LearningCompetency; correct: number; total: number; pct: number }[];
+                        if (stats.length === 0) return null;
+                        return (
+                            <div className="bg-[var(--bg-card)] rounded-[24px] border border-[var(--border-color)] shadow-lg p-5 flex flex-col gap-3">
+                                <div className="flex items-center gap-2">
+                                    <Target className="size-4 text-[#11428E]" />
+                                    <h3 className="text-sm font-extrabold text-[var(--text-main)]">
+                                        Goal &amp; Competency Mastery
+                                    </h3>
+                                </div>
+                                <div className="flex flex-col gap-2.5">
+                                    {stats.map(({ comp, correct, total, pct }) => (
+                                        <div key={comp.id} className="p-3 rounded-xl bg-[var(--bg-main)] border border-[var(--border-color)] flex flex-col gap-1.5">
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div className="flex items-start gap-2">
+                                                    <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-[#11428E]/15 text-[#11428E]">
+                                                        {comp.id}
+                                                    </span>
+                                                    <span className="text-xs font-semibold text-[var(--text-main)] leading-snug">
+                                                        {comp.description}
+                                                    </span>
+                                                </div>
+                                                <span className={`shrink-0 text-xs font-extrabold tabular-nums ${pct >= 75 ? 'text-emerald-600' : pct >= 50 ? 'text-amber-600' : 'text-rose-600'}`}>
+                                                    {correct}/{total} ({pct}%)
+                                                </span>
+                                            </div>
+                                            {comp.melcCode && (
+                                                <span className="text-[10px] font-bold text-[var(--text-muted)]">
+                                                    MELC: {comp.melcCode}
+                                                </span>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        );
+                    })()}
                     {answeredQuestions.length > 0 && (
                         <div className="bg-[var(--bg-card)] rounded-[32px] border border-[var(--border-color)] shadow-xl overflow-hidden">
                             {!showQuizAnswers ? (

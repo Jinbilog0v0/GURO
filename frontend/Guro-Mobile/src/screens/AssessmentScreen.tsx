@@ -391,6 +391,7 @@ export function AssessmentScreen({ route, navigation }: Props) {
     correctAnswer: string;
     explanation: string;
     isCorrect: boolean;
+    competencyId?: string;
   }
   const [answerLog, setAnswerLog] = useState<AnswerLogEntry[]>([]);
 
@@ -666,6 +667,7 @@ export function AssessmentScreen({ route, navigation }: Props) {
             ? (currentQuestion.feedback.en || currentQuestion.explanation || '')
             : String(currentQuestion.feedback || currentQuestion.explanation || ''),
         isCorrect: correct,
+        competencyId: currentQuestion.competencyId,
       },
     ]);
     addLog(`Submitted answer for ${currentQuestion.id || 'question'}. Correct: ${correct}`);
@@ -1002,6 +1004,66 @@ export function AssessmentScreen({ route, navigation }: Props) {
                 );
               })()
             ) : null}
+
+            {/* Goal & Competency Mastery Breakdown */}
+            {(() => {
+              const bankData = (itemBank || itemBankData) as any;
+              const competencies = bankData?.[subject]?.[String(gradeLevel)]?.[topic]?.studyContent?.competencies;
+              if (!Array.isArray(competencies) || competencies.length === 0 || !answerLog.some((a) => a.competencyId)) {
+                return null;
+              }
+              const stats = competencies
+                .map((comp: any) => {
+                  const matching = answerLog.filter((a) => a.competencyId === comp.id);
+                  if (matching.length === 0) return null;
+                  const correctCount = matching.filter((a) => a.isCorrect).length;
+                  const pct = Math.round((correctCount / matching.length) * 100);
+                  return { comp, correctCount, total: matching.length, pct };
+                })
+                .filter(Boolean) as { comp: any; correctCount: number; total: number; pct: number }[];
+              if (stats.length === 0) return null;
+              return (
+                <View
+                  style={{
+                    marginTop: Spacing.md,
+                    padding: Spacing.md,
+                    backgroundColor: 'rgba(17, 66, 142, 0.05)',
+                    borderWidth: 1,
+                    borderColor: 'rgba(17, 66, 142, 0.15)',
+                    borderRadius: Radius.md,
+                    gap: 8,
+                    width: '100%',
+                  }}
+                >
+                  <Text style={{ fontFamily: Fonts.bodyBold, fontSize: FontSizes.xs, color: Colors.accentPrimary }}>
+                    GOAL & COMPETENCY MASTERY
+                  </Text>
+                  {stats.map(({ comp, correctCount, total, pct }) => (
+                    <View key={comp.id} style={{ gap: 2 }}>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                        <Text style={{ fontFamily: Fonts.bodySemiBold, fontSize: FontSizes.xs, color: Colors.textMain, flex: 1 }}>
+                          [{comp.id}] {comp.description}
+                        </Text>
+                        <Text
+                          style={{
+                            fontFamily: Fonts.bodyBold,
+                            fontSize: FontSizes.xs,
+                            color: pct >= 75 ? Colors.success : pct >= 50 ? Colors.warning : Colors.danger,
+                          }}
+                        >
+                          {correctCount}/{total} ({pct}%)
+                        </Text>
+                      </View>
+                      {comp.melcCode ? (
+                        <Text style={{ fontFamily: Fonts.body, fontSize: 10, color: Colors.textMuted }}>
+                          MELC: {comp.melcCode}
+                        </Text>
+                      ) : null}
+                    </View>
+                  ))}
+                </View>
+              );
+            })()}
 
             {/* Actionable Remediation & Prerequisite Return Card */}
             {(() => {

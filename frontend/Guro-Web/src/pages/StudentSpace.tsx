@@ -850,7 +850,8 @@ export const StudentSpace: React.FC<StudentSpaceProps> = ({ onExit, onLogout, cu
         setScore(newScore);
 
         if (details) {
-            setAnsweredHistory((prev) => [...prev, { ...details, isCorrect }]);
+            const currentQ = questions[currentQuestionIndex];
+            setAnsweredHistory((prev) => [...prev, { ...details, isCorrect, competencyId: currentQ?.competencyId }]);
         }
 
         if (currentQuestionIndex + 1 < questions.length) {
@@ -1305,6 +1306,11 @@ export const StudentSpace: React.FC<StudentSpaceProps> = ({ onExit, onLogout, cu
                     subject={selectedSubject}
                     earnedXP={score * 10 + (score === questions.length ? 50 : 0)}
                     answeredQuestions={answeredHistory}
+                    competencies={
+                        (itemBank[selectedSubject]?.[selectedGrade.toString()]?.[selectedTopic] as any)?.studyContent?.competencies ||
+                        (FALLBACK_ITEM_BANK[selectedSubject]?.[selectedGrade.toString()]?.[selectedTopic] as any)?.studyContent?.competencies ||
+                        []
+                    }
                     onBackToSubjects={() => setStep('dashboard')}
                     onTryAgain={() => {
                         const quizSlice = prepareQuestions(selectedTopic);

@@ -50,11 +50,16 @@ class GeminiService
                   '- Subject: '.$subject."\n".
                   '- Grade Level: '.$grade."\n".
                   '- Topic: '.$topic."\n\n".
+                  "DEPED MELC & CONSTRUCTIVE ALIGNMENT REQUIREMENTS:\n".
+                  "- Align strictly with the Philippine DepEd K-12 Most Essential Learning Competencies (MELCs) for Grade {$grade} {$subject}.\n".
+                  "- Define 2 to 4 clear learning competencies in studyContent.competencies (ids 'C1', 'C2', etc.), each phrased as 'At the end of this lesson, students are expected to...', with its Bloom's cognitive level and optional DepEd MELC code if known.\n".
+                  "- CONSTRUCTIVE ALIGNMENT: Every concept in studyContent.definitions, every refresherQuiz item, and every assessment question in questions MUST include a matching 'competencyId' (e.g. 'C1') from studyContent.competencies. Ensure EVERY competency is both taught in definitions AND assessed in questions.\n".
+                  "- Include optional 'prerequisites' (prior topic names needed before this lesson) and sequential 'orderIndex'.\n\n".
                   "STUDY GUIDE REQUIREMENTS (studyContent):\n".
                   "- In-depth, encouraging, age-appropriate introduction explaining the topic with real-world analogies suitable for Grade {$grade} students.\n".
-                  "- 4 to 6 detailed definitions or core concept rules with 2 to 3 crystal-clear, relatable examples each.\n".
+                  "- 4 to 6 detailed definitions or core concept rules with 2 to 3 crystal-clear, relatable examples each (each tagged with competencyId).\n".
                   "- 4 to 6 bulleted summary takeaway points.\n".
-                  "- A 3 to 5 question interactive refresherQuiz embedded in the study guide for instant practice.\n\n".
+                  "- A 3 to 5 question interactive refresherQuiz embedded in the study guide for instant practice (each tagged with competencyId).\n\n".
                   "QUESTION BANK REQUIREMENTS (questions):\n".
                   "- Generate AT LEAST {$targetCount} distinct, high-quality assessment questions.\n".
                   "- Difficulty breakdown: at least {$easyCount} Easy questions, {$averageCount} Average questions, and {$difficultCount} Difficult questions.\n".
@@ -107,6 +112,32 @@ class GeminiService
                             'type' => 'STRING',
                             'description' => 'A welcoming, engaging, child-friendly introduction to the topic suitable for Grade '.$grade.' students.',
                         ],
+                        'competencies' => [
+                            'type' => 'ARRAY',
+                            'description' => '2 to 4 DepEd MELC-aligned learning competencies / expected outcomes for this lesson.',
+                            'items' => [
+                                'type' => 'OBJECT',
+                                'properties' => [
+                                    'id' => [
+                                        'type' => 'STRING',
+                                        'description' => 'Short competency identifier such as "C1", "C2", "C3".',
+                                    ],
+                                    'melcCode' => [
+                                        'type' => 'STRING',
+                                        'description' => 'Optional DepEd MELC code (e.g., "M4NS-IIa-1" or "EN5RC-Ia-2.1") if applicable.',
+                                    ],
+                                    'description' => [
+                                        'type' => 'STRING',
+                                        'description' => 'Expected student outcome phrased as "At the end of this lesson, students are expected to...".',
+                                    ],
+                                    'bloomLevel' => [
+                                        'type' => 'STRING',
+                                        'description' => 'Target Bloom cognitive level (Remembering, Understanding, Applying, Analyzing, Evaluating, Creating).',
+                                    ],
+                                ],
+                                'required' => ['id', 'description', 'bloomLevel'],
+                            ],
+                        ],
                         'imageUrl' => [
                             'type' => 'STRING',
                             'description' => 'Optional. A valid high-quality educational illustration or photo URL from Unsplash representing the topic.',
@@ -134,8 +165,12 @@ class GeminiService
                                         'type' => 'STRING',
                                         'description' => 'Optional. A valid high-quality educational illustration or photo URL from Unsplash representing this term/concept.',
                                     ],
+                                    'competencyId' => [
+                                        'type' => 'STRING',
+                                        'description' => 'The competency ID (e.g., "C1") from studyContent.competencies that this concept teaches.',
+                                    ],
                                 ],
-                                'required' => ['term', 'definition', 'examples'],
+                                'required' => ['term', 'definition', 'examples', 'competencyId'],
                             ],
                         ],
                         'orderIndex' => [
@@ -183,12 +218,16 @@ class GeminiService
                                         'type' => 'STRING',
                                         'description' => 'A short, positive, child-friendly explanation for why this is correct.',
                                     ],
+                                    'competencyId' => [
+                                        'type' => 'STRING',
+                                        'description' => 'The competency ID (e.g., "C1") from studyContent.competencies that this refresher checks.',
+                                    ],
                                 ],
-                                'required' => ['questionText', 'options', 'correctAnswer', 'explanation'],
+                                'required' => ['questionText', 'options', 'correctAnswer', 'explanation', 'competencyId'],
                             ],
                         ],
                     ],
-                    'required' => ['introduction', 'definitions', 'summary', 'refresherQuiz', 'imageUrl'],
+                    'required' => ['introduction', 'competencies', 'definitions', 'summary', 'refresherQuiz', 'imageUrl'],
                 ],
                 'questions' => [
                     'type' => 'ARRAY',
@@ -197,6 +236,7 @@ class GeminiService
                         'type' => 'OBJECT',
                         'properties' => [
                             'id' => ['type' => 'STRING', 'description' => 'Unique uppercase question ID, e.g., ENG-G5-ADJ-001.'],
+                            'competencyId' => ['type' => 'STRING', 'description' => 'The competency ID (e.g., "C1") from studyContent.competencies that this question assesses.'],
                             'difficulty' => ['type' => 'STRING', 'enum' => ['Easy', 'Average', 'Difficult']],
                             'category' => ['type' => 'STRING', 'description' => 'Curriculum competency category or domain (e.g. Reading Comprehension, Vocabulary, Fractions, Number Sense, etc.).'],
                             'type' => ['type' => 'STRING', 'enum' => $types],
@@ -235,7 +275,7 @@ class GeminiService
                                 'required' => ['en', 'fil'],
                             ],
                         ],
-                        'required' => ['id', 'difficulty', 'category', 'type', 'questionText', 'options', 'correctAnswer', 'feedback'],
+                        'required' => ['id', 'competencyId', 'difficulty', 'category', 'type', 'questionText', 'options', 'correctAnswer', 'feedback'],
                     ],
                 ],
             ],

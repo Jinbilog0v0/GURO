@@ -14,8 +14,16 @@ import {
   getParentSetting,
   saveParentSetting,
 } from '../utils/sqliteHelper';
+export interface LearningCompetency {
+  id: string;
+  melcCode?: string;
+  description: string;
+  bloomLevel?: string;
+}
+
 export interface Question {
   id: string;
+  competencyId?: string;
   questionText: string;
   options: string[];
   correctAnswer: string;
@@ -30,13 +38,16 @@ export type AssessmentCategory = 'Figures of Speech' | 'Reading/Paragraph Compre
 export type DifficultyTier = 'Easy' | 'Average' | 'Difficult';
 export interface StudyContent {
   introduction: string;
+  competencies?: LearningCompetency[];
+  prerequisites?: string[];
   definitions: Array<{
     term: string;
     definition: string;
     examples: string[];
+    competencyId?: string;
   }>;
   summary: string[];
-  refresherQuiz?: Array<{ questionText: string; options: string[]; correctAnswer: string; explanation: string; id?: string; feedback?: any }>;
+  refresherQuiz?: Array<{ questionText: string; options: string[]; correctAnswer: string; explanation: string; id?: string; feedback?: any; competencyId?: string }>;
   orderIndex?: number;
 }
 export interface TopicData {

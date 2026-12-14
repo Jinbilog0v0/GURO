@@ -1,5 +1,13 @@
+export interface LearningCompetency {
+    id: string;
+    melcCode?: string;
+    description: string;
+    bloomLevel?: string;
+}
+
 export interface QuestionItem {
     id: string;
+    competencyId?: string;
     questionText: string;
     options: string[];
     correctAnswer: string;
@@ -31,16 +39,32 @@ export const FALLBACK_ITEM_BANK: ItemBank = {
             "Fractions": {
                 "studyContent": {
                     "introduction": "Welcome to Grade 4 Math! Fractions represent equal parts of a whole or set.",
+                    "competencies": [
+                        {
+                            "id": "C1",
+                            "melcCode": "M4NS-IIa-1",
+                            "description": "At the end of this lesson, students are expected to identify the numerator and denominator of a fraction.",
+                            "bloomLevel": "Remembering"
+                        },
+                        {
+                            "id": "C2",
+                            "melcCode": "M4NS-IIg-83",
+                            "description": "At the end of this lesson, students are expected to add similar (like) fractions accurately.",
+                            "bloomLevel": "Applying"
+                        }
+                    ],
                     "definitions": [
                         {
                             "term": "Numerator & Denominator",
                             "definition": "The top number (numerator) tells how many parts you have; the bottom number (denominator) tells total equal parts.",
-                            "examples": ["In 3/4, 3 is the numerator and 4 is the denominator."]
+                            "examples": ["In 3/4, 3 is the numerator and 4 is the denominator."],
+                            "competencyId": "C1"
                         },
                         {
                             "term": "Like Fractions",
                             "definition": "Fractions that have the exact same denominator.",
-                            "examples": ["1/4 and 2/4 have the same denominator (4)."]
+                            "examples": ["1/4 and 2/4 have the same denominator (4)."],
+                            "competencyId": "C2"
                         }
                     ],
                     "refresherQuiz": [
@@ -48,13 +72,15 @@ export const FALLBACK_ITEM_BANK: ItemBank = {
                             "questionText": "Quick Check: In the fraction 3/5, what is the numerator?",
                             "options": ["3", "5", "8", "2"],
                             "correctAnswer": "3",
-                            "explanation": "Correct! The numerator is the top number in a fraction."
+                            "explanation": "Correct! The numerator is the top number in a fraction.",
+                            "competencyId": "C1"
                         },
                         {
                             "questionText": "Quick Check: What is 1/4 + 2/4?",
                             "options": ["3/8", "3/4", "2/4", "1/2"],
                             "correctAnswer": "3/4",
-                            "explanation": "Correct! When denominators match, simply add the top numbers: 1 + 2 = 3/4."
+                            "explanation": "Correct! When denominators match, simply add the top numbers: 1 + 2 = 3/4.",
+                            "competencyId": "C2"
                         }
                     ],
                     "summary": [
@@ -66,6 +92,7 @@ export const FALLBACK_ITEM_BANK: ItemBank = {
                     "Multiple-Choice": [
                         {
                             "id": "MATH-G4-FRAC-001",
+                            "competencyId": "C2",
                             "questionText": "What is the sum of 1/4 and 2/4?",
                             "options": ["1/4", "2/4", "3/4", "4/4"],
                             "correctAnswer": "3/4",

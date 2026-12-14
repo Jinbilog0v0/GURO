@@ -34,10 +34,19 @@ import {
   AlertTriangle,
   Calendar,
   FileText,
+  Target,
 } from 'lucide-react-native';
+
+interface CompetencyDraft {
+  id: string;
+  melcCode: string;
+  description: string;
+  bloomLevel: string;
+}
 
 interface QuestionDraft {
   id: string;
+  competencyId?: string;
   questionText: string;
   options: [string, string, string, string];
   correctIndex: number;
@@ -45,9 +54,10 @@ interface QuestionDraft {
   imageUrl?: string;
 }
 
-function emptyQuestion(): QuestionDraft {
+function emptyQuestion(competencyId = 'C1'): QuestionDraft {
   return {
     id: Math.random().toString(36).slice(2, 9),
+    competencyId,
     questionText: '',
     options: ['', '', '', ''],
     correctIndex: 0,
@@ -67,6 +77,10 @@ export function TeacherLessonBuilderScreen() {
   const [grade, setGrade] = useState<number>(4);
   const [topic, setTopic] = useState('');
   const [studyIntro, setStudyIntro] = useState('');
+  const [prerequisitesText, setPrerequisitesText] = useState('');
+  const [competencies, setCompetencies] = useState<CompetencyDraft[]>([
+    { id: 'C1', melcCode: '', description: '', bloomLevel: 'Understanding' },
+  ]);
   const [lessonImage, setLessonImage] = useState('');
   const [attachedDocName, setAttachedDocName] = useState('');
   const [attachedDocType, setAttachedDocType] = useState<'pdf' | 'pptx' | ''>('');
@@ -240,14 +254,30 @@ export function TeacherLessonBuilderScreen() {
       }
     }
 
+    const validCompetencies = competencies
+      .filter((c) => c.description.trim())
+      .map((c) => ({
+        id: c.id,
+        ...(c.melcCode.trim() ? { melcCode: c.melcCode.trim() } : {}),
+        description: c.description.trim(),
+        bloomLevel: c.bloomLevel || 'Understanding',
+      }));
+
+    const parsedPrerequisites = prerequisitesText
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean);
+
     const payload = {
       classroomId,
       subject,
       grade,
       topic: topic.trim(),
-      studyContent: (studyIntro.trim() || lessonImage.trim() || attachedDocName)
+      studyContent: (studyIntro.trim() || lessonImage.trim() || attachedDocName || validCompetencies.length > 0)
         ? {
             introduction: studyIntro.trim(),
+            ...(validCompetencies.length > 0 ? { competencies: validCompetencies } : {}),
+            ...(parsedPrerequisites.length > 0 ? { prerequisites: parsedPrerequisites } : {}),
             imageUrl: lessonImage.trim() || undefined,
             vocabulary: [],
             summary: [],
@@ -261,6 +291,7 @@ export function TeacherLessonBuilderScreen() {
         const isFIB = q.questionText.includes('[[blank]]');
         return {
           id: `MANUAL-${q.id}`,
+          ...(q.competencyId ? { competencyId: q.competencyId } : {}),
           questionText: q.questionText.trim(),
           options: q.options.filter((o) => o.trim()),
           correctAnswer: q.options[q.correctIndex].trim(),
@@ -517,6 +548,68 @@ export function TeacherLessonBuilderScreen() {
               grade={grade}
               context="intro"
             />
+
+            <ThemedTextInput
+              label="Prerequisite Topics (Optional, comma-separated)"
+              placeholder="e.g. Whole Numbers, Basic Addition"
+              value={prerequisitesText}
+              onChangeText={setPrerequisitesText}
+            />
+
+            {/* Lesson Goals / DepEd MELCs */}
+            <View style={{ marginTop: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, borderWidth: 1, borderColor: Colors.border, backgroundColor: 'rgba(17,66,142,0.03)', gap: Spacing.sm }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Target size={14} color={Colors.accentPrimary} />
+                  <Text style={{ fontFamily: Fonts.bodyBold, fontSize: FontSizes.xs, color: Colors.textMain }}>
+                    LESSON GOALS / DEPED MELCS
+                  </Text>
+                </View>
+                {competencies.length < 5 && (
+                  <TouchableOpacity
+                    onPress={() =>
+                      setCompetencies((prev) => [
+                        ...prev,
+                        { id: `C${prev.length + 1}`, melcCode: '', description: '', bloomLevel: 'Understanding' },
+                      ])
+                    }
+                  >
+                    <Text style={{ fontFamily: Fonts.bodyBold, fontSize: FontSizes.xs, color: Colors.accentPrimary }}>
+                      + Add Goal
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              {competencies.map((comp, cIdx) => (
+                <View key={comp.id} style={{ padding: Spacing.sm, borderRadius: Radius.sm, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.bgCard, gap: 6 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Badge label={comp.id} variant="indigo" />
+                    {competencies.length > 1 && (
+                      <TouchableOpacity onPress={() => setCompetencies((prev) => prev.filter((_, i) => i !== cIdx))}>
+                        <Trash2 size={14} color={Colors.danger} />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                  <ThemedTextInput
+                    label="MELC Code (Optional)"
+                    placeholder="e.g. M4NS-IIa-1"
+                    value={comp.melcCode}
+                    onChangeText={(val) =>
+                      setCompetencies((prev) => prev.map((item, i) => (i === cIdx ? { ...item, melcCode: val } : item)))
+                    }
+                  />
+                  <ThemedTextInput
+                    label="Expected Outcome"
+                    placeholder="At the end of this lesson, students are expected to..."
+                    value={comp.description}
+                    onChangeText={(val) =>
+                      setCompetencies((prev) => prev.map((item, i) => (i === cIdx ? { ...item, description: val } : item)))
+                    }
+                  />
+                </View>
+              ))}
+            </View>
           </GlassCard>
 
           {/* Questions */}
@@ -598,6 +691,35 @@ export function TeacherLessonBuilderScreen() {
                   <Trash2 size={16} color={Colors.danger} />
                 </TouchableOpacity>
               </View>
+
+              {competencies.length > 0 && (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginBottom: Spacing.sm }}>
+                  <Text style={{ fontFamily: Fonts.bodySemiBold, fontSize: 11, color: Colors.textMuted }}>
+                    Aligned Goal:
+                  </Text>
+                  {competencies.map((comp) => {
+                    const active = (q.competencyId || competencies[0]?.id) === comp.id;
+                    return (
+                      <TouchableOpacity
+                        key={comp.id}
+                        onPress={() => updateQuestion(q.id, { competencyId: comp.id })}
+                        style={{
+                          paddingHorizontal: 10,
+                          paddingVertical: 4,
+                          borderRadius: Radius.full,
+                          borderWidth: 1,
+                          borderColor: active ? Colors.accentPrimary : Colors.border,
+                          backgroundColor: active ? Colors.accentPrimaryDeep : Colors.bgInput,
+                        }}
+                      >
+                        <Text style={{ fontFamily: Fonts.bodyBold, fontSize: 11, color: active ? Colors.accentPrimary : Colors.textMuted }}>
+                          {comp.id}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              )}
 
               <ThemedTextInput
                 label="Question Text *"

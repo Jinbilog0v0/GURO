@@ -1,10 +1,18 @@
 import React, { useState } from 'react';
-import { Plus, Trash2, Save, BookOpen, Languages, X, Lightbulb, ChevronDown, ChevronUp, HelpCircle, FileText, Presentation, Upload, Loader2 } from 'lucide-react';
+import { Plus, Trash2, Save, BookOpen, Languages, X, Lightbulb, ChevronDown, ChevronUp, HelpCircle, FileText, Presentation, Upload, Loader2, Target, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { toast } from '../../utils/toast';
 import { EducationalImagePicker } from '../shared/EducationalImagePicker';
 
+interface LearningCompetency {
+  id: string;
+  melcCode?: string;
+  description: string;
+  bloomLevel: string;
+}
+
 interface Question {
   id: string;
+  competencyId?: string;
   difficulty: 'Easy' | 'Average' | 'Difficult';
   category: string;
   type?: 'multiple-choice' | 'fill-in-the-blank' | 'drag-drop-matching' | 'true-false' | 'swipe-card' | 'fraction-builder';
@@ -55,6 +63,10 @@ export const ManualLessonBuilder: React.FC<ManualLessonBuilderProps> = ({ classr
   const [topic, setTopic] = useState('');
   const [lessonText, setLessonText] = useState('');
   const [lessonImage, setLessonImage] = useState('');
+  const [prerequisitesText, setPrerequisitesText] = useState('');
+  const [competencies, setCompetencies] = useState<LearningCompetency[]>([
+    { id: 'C1', melcCode: '', description: '', bloomLevel: 'Understanding' }
+  ]);
   const [attachedDocName, setAttachedDocName] = useState<string | null>(null);
   const [attachedDocType, setAttachedDocType] = useState<'pdf' | 'pptx' | null>(null);
   const [extractingDoc, setExtractingDoc] = useState(false);
@@ -231,6 +243,7 @@ export const ManualLessonBuilder: React.FC<ManualLessonBuilderProps> = ({ classr
     const fallbackCat = currentCats[0] || 'Figures of Speech';
     const newQ: Question = {
       id: generateQuestionId(nextIndex, subject, grade, topic),
+      competencyId: competencies[0]?.id || 'C1',
       difficulty: 'Easy',
       category: fallbackCat,
       type: 'multiple-choice',
@@ -419,9 +432,25 @@ export const ManualLessonBuilder: React.FC<ManualLessonBuilderProps> = ({ classr
             })
         : [];
 
+      const validCompetencies = competencies
+        .filter(c => c.description.trim())
+        .map(c => ({
+          id: c.id,
+          ...(c.melcCode?.trim() ? { melcCode: c.melcCode.trim() } : {}),
+          description: c.description.trim(),
+          bloomLevel: c.bloomLevel || 'Understanding',
+        }));
+
+      const parsedPrerequisites = prerequisitesText
+        .split(',')
+        .map(p => p.trim())
+        .filter(Boolean);
+
       const studyContent = lessonText.trim()
         ? { 
             introduction: lessonText.trim(), 
+            ...(validCompetencies.length > 0 ? { competencies: validCompetencies } : {}),
+            ...(parsedPrerequisites.length > 0 ? { prerequisites: parsedPrerequisites } : {}),
             vocabulary: [], 
             summary: [],
             refresherQuiz: validRefreshers,
@@ -539,6 +568,115 @@ export const ManualLessonBuilder: React.FC<ManualLessonBuilderProps> = ({ classr
               onChange={(e) => handleTopicChange(e.target.value)}
               required
             />
+          </div>
+
+          <div className="form-group">
+            <label>Prerequisite Topics <span className="text-[10px] font-normal text-[var(--text-muted)]">(Optional, comma-separated)</span></label>
+            <input
+              type="text"
+              placeholder="e.g. Whole Numbers, Basic Addition"
+              value={prerequisitesText}
+              onChange={(e) => setPrerequisitesText(e.target.value)}
+            />
+          </div>
+
+          {/* DepEd MELC Learning Competencies / Expected Outcomes */}
+          <div className="p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-main)]/50 flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <Target size={14} className="text-[#11428E] dark:text-sky-400" />
+                <span className="text-xs font-bold text-[var(--text-main)]">Lesson Goals / DepEd MELCs</span>
+              </div>
+              {competencies.length < 5 && (
+                <button
+                  type="button"
+                  onClick={() => setCompetencies(prev => [...prev, { id: `C${prev.length + 1}`, melcCode: '', description: '', bloomLevel: 'Understanding' }])}
+                  className="text-[11px] font-bold text-[#11428E] dark:text-sky-400 hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus size={12} /> Add Goal
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+              {competencies.map((comp, cIdx) => (
+                <div key={comp.id} className="p-2.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] flex flex-col gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#11428E]/15 text-[#11428E] dark:text-sky-300">
+                      {comp.id}
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="MELC Code (e.g. M4NS-IIa-1)"
+                      value={comp.melcCode || ''}
+                      onChange={(e) => {
+                        const updated = [...competencies];
+                        updated[cIdx].melcCode = e.target.value;
+                        setCompetencies(updated);
+                      }}
+                      className="flex-1 text-[11px] py-1 px-2 rounded border border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-main)]"
+                    />
+                    <select
+                      value={comp.bloomLevel}
+                      onChange={(e) => {
+                        const updated = [...competencies];
+                        updated[cIdx].bloomLevel = e.target.value;
+                        setCompetencies(updated);
+                      }}
+                      className="text-[11px] py-1 px-2 rounded border border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-main)]"
+                    >
+                      <option value="Remembering">Remembering</option>
+                      <option value="Understanding">Understanding</option>
+                      <option value="Applying">Applying</option>
+                      <option value="Analyzing">Analyzing</option>
+                      <option value="Evaluating">Evaluating</option>
+                      <option value="Creating">Creating</option>
+                    </select>
+                    {competencies.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => setCompetencies(prev => prev.filter((_, i) => i !== cIdx))}
+                        className="text-[var(--text-muted)] hover:text-rose-500 cursor-pointer"
+                        title="Remove goal"
+                      >
+                        <X size={13} />
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="At the end of this lesson, students are expected to..."
+                    value={comp.description}
+                    onChange={(e) => {
+                      const updated = [...competencies];
+                      updated[cIdx].description = e.target.value;
+                      setCompetencies(updated);
+                    }}
+                    className="w-full text-xs py-1.5 px-2.5 rounded border border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-main)]"
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Live Constructive Alignment Check */}
+            {(() => {
+              const activeComps = competencies.filter(c => c.description.trim());
+              if (activeComps.length === 0) return null;
+              const coveredCount = activeComps.filter(c => questions.some(q => (q.competencyId || 'C1') === c.id)).length;
+              const allCovered = coveredCount === activeComps.length;
+              return (
+                <div className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-[11px] font-bold border ${
+                  allCovered
+                    ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-amber-500/10 border-amber-500/25 text-amber-700 dark:text-amber-300'
+                }`}>
+                  {allCovered ? <CheckCircle2 size={14} className="shrink-0" /> : <AlertTriangle size={14} className="shrink-0" />}
+                  <span>
+                    Alignment Check: {coveredCount}/{activeComps.length} goals assessed by quiz items
+                  </span>
+                </div>
+              );
+            })()}
           </div>
 
           {/* Reference Document Dropzone & Extractor */}
@@ -953,6 +1091,19 @@ export const ManualLessonBuilder: React.FC<ManualLessonBuilderProps> = ({ classr
                       >
                         {currentCats.map((cat) => (
                           <option key={cat} value={cat}>{cat}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="form-group" style={{ flex: 1 }}>
+                      <label>Aligned Goal</label>
+                      <select
+                        value={q.competencyId || competencies[0]?.id || 'C1'}
+                        onChange={(e) => handleUpdateField(idx, 'competencyId', e.target.value)}
+                      >
+                        {competencies.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.id}{c.melcCode ? ` (${c.melcCode})` : ''}
+                          </option>
                         ))}
                       </select>
                     </div>
