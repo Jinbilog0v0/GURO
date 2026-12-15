@@ -12,6 +12,7 @@ import {
   ScrollView,
   Alert,
   Switch,
+  Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -94,6 +95,8 @@ export function ProfileScreen() {
 
   // Custom Modal states
   const [unlinkModalVisible, setUnlinkModalVisible] = useState(false);
+  const [unlinkChallenge, setUnlinkChallenge] = useState('');
+  const [unlinkTyped, setUnlinkTyped] = useState('');
   const [outfitToBuy, setOutfitToBuy] = useState<{ key: string; label: string; cost: number } | null>(null);
   const [logoutModalVisible, setLogoutModalVisible] = useState(false);
   const [teacherForgotPinNotice, setTeacherForgotPinNotice] = useState(false);
@@ -170,16 +173,31 @@ export function ProfileScreen() {
         serverUrl = trimmed.substring(firstAtIndex + 1);
       }
 
+      const normalizedCode = code.trim().toUpperCase();
       const codeRegex = /^[A-Z]{3,4}-G[4-6]-[A-Z0-9]{3}$/i;
-      if (!codeRegex.test(code)) {
+      if (!codeRegex.test(normalizedCode)) {
         throw new Error('Invalid classroom code format. Use format like ENG-G6-ZE3');
       }
-      const ok = await fetchItemBankFromServer(serverUrl, code);
+      const ok = await fetchItemBankFromServer(serverUrl, normalizedCode);
       if (ok) {
-        setClassroomId(code);
+        setClassroomId(normalizedCode);
+        // Pair student on server as a classroom member
+        try {
+          const activeStudentId = useAppStore.getState().studentId || 'GUEST';
+          const activeGrade = useAppStore.getState().preferredGrade || 4;
+          const base = serverUrl.replace(/\/+$/, '');
+          await fetch(`${base}/api/classroom/pair`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(useAppStore.getState().token ? { Authorization: `Bearer ${useAppStore.getState().token}` } : {}),
+            },
+            body: JSON.stringify({ studentId: activeStudentId, classroomId: normalizedCode, gradeLevel: activeGrade }),
+          });
+        } catch {}
         setClassModal(false);
         setClassCode('');
-        toast.success(`Classroom "${code}" connected successfully.`);
+        toast.success(`Classroom "${normalizedCode}" connected successfully.`);
       } else {
         toast.error('Could not connect. Check the code and your internet connection.');
       }
@@ -191,6 +209,11 @@ export function ProfileScreen() {
   };
 
   const handleUnlinkClassroom = () => {
+    const words = ['LEAVE', 'EXIT', 'CONFIRM', 'CHANGE'];
+    const word = words[Math.floor(Math.random() * words.length)];
+    const digits = Math.floor(1000 + Math.random() * 9000);
+    setUnlinkChallenge(`${word}-${digits}`);
+    setUnlinkTyped('');
     setUnlinkModalVisible(true);
   };
 
@@ -515,21 +538,53 @@ export function ProfileScreen() {
         </View>
       )}
 
-      {/* Unlink Classroom Dialog */}
-      <ConfirmDialog
+      {/* Unlink Classroom Verification Modal (Random Text Confirmation) */}
+      <Modal
         visible={unlinkModalVisible}
-        title="Unlink Classroom?"
-        message="This will remove your classroom connection and custom teacher assignments from this device."
-        confirmText="Unlink"
-        cancelText="Cancel"
-        variant="danger"
-        onConfirm={() => {
-          setClassroomId(null);
-          setUnlinkModalVisible(false);
-          toast.success('Classroom unlinked.');
-        }}
-        onCancel={() => setUnlinkModalVisible(false)}
-      />
+        transparent
+        animationType="fade"
+        onRequestClose={() => setUnlinkModalVisible(false)}
+      >
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: Spacing.lg }}>
+          <GlassCard padding={Spacing.lg} style={{ gap: Spacing.md }}>
+            <Text style={{ fontFamily: Fonts.bodyBold, fontSize: FontSizes.lg, color: Colors.textMain }}>
+              Leave Classroom?
+            </Text>
+            <Text style={{ fontFamily: Fonts.body, fontSize: FontSizes.sm, color: Colors.textMuted, lineHeight: 20 }}>
+              To prevent accidentally leaving your classroom, type the verification text below exactly as shown:
+            </Text>
+            <View style={{ paddingVertical: 12, paddingHorizontal: 16, borderRadius: Radius.md, backgroundColor: 'rgba(239,68,68,0.08)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.25)', alignItems: 'center' }}>
+              <Text style={{ fontFamily: Fonts.bodyBold, fontSize: FontSizes.lg, color: Colors.danger, letterSpacing: 2 }}>
+                {unlinkChallenge}
+              </Text>
+            </View>
+            <ThemedTextInput
+              label="Verification Text"
+              placeholder={`Type ${unlinkChallenge} to confirm`}
+              value={unlinkTyped}
+              onChangeText={setUnlinkTyped}
+              autoCapitalize="characters"
+            />
+            <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
+              <SecondaryButton
+                label="Cancel"
+                onPress={() => setUnlinkModalVisible(false)}
+                style={{ flex: 1 }}
+              />
+              <PrimaryButton
+                label="Confirm Leave"
+                disabled={unlinkTyped.trim().toUpperCase() !== unlinkChallenge}
+                onPress={() => {
+                  setClassroomId(null);
+                  setUnlinkModalVisible(false);
+                  toast.success('Classroom unlinked.');
+                }}
+                style={{ flex: 1, backgroundColor: Colors.danger }}
+              />
+            </View>
+          </GlassCard>
+        </View>
+      </Modal>
 
       {/* Buy Outfit Dialog */}
       <ConfirmDialog

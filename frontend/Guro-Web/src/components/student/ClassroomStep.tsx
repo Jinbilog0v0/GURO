@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { GraduationCap, ArrowRight, CheckCircle2, Info, RefreshCw, BarChart2, Calendar } from 'lucide-react';
+import { GraduationCap, ArrowRight, CheckCircle2, Info, RefreshCw, BarChart2, Calendar } from 'lucide-react';
+import { LeaveClassroomModal } from './LeaveClassroomModal';
 
 interface ClassroomStepProps {
     classroomCode: string;
@@ -22,7 +23,8 @@ export const ClassroomStep: React.FC<ClassroomStepProps> = ({
 }) => {
     const [joinCodeInput, setJoinCodeInput] = useState('');
     const [isJoining, setIsJoining] = useState(false);
-    const [joinError, setJoinError] = useState<string | null>(null);
+    const [joinError, setJoinError] = useState<string | null>(null);
+    const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
 
     const handleJoinSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -48,7 +50,13 @@ export const ClassroomStep: React.FC<ClassroomStepProps> = ({
             <div className="absolute -bottom-48 left-1/2 -translate-x-1/2 size-96 bg-[var(--accent-primary-glow)] rounded-full blur-[160px]" />
             <div className="absolute -top-48 right-1/4 size-80 rounded-full blur-[140px]" style={{ background: 'rgba(160,19,34,0.08)' }} />
 
-            <div className="flex w-full max-w-2xl flex-col gap-8 relative z-10 pt-4">
+            <div className="flex w-full max-w-2xl flex-col gap-8 relative z-10 pt-4">
+                <LeaveClassroomModal
+                    isOpen={isLeaveModalOpen}
+                    classroomCode={classroomCode}
+                    onClose={() => setIsLeaveModalOpen(false)}
+                    onConfirm={onLeaveClassroom}
+                />
                 {/* Header */}
                 <div className="flex flex-col items-center text-center w-full">
                     <div className="size-14 rounded-2xl bg-gradient-to-br from-[#11428E] to-[#A01322] flex items-center justify-center shadow-lg mb-4">
@@ -116,7 +124,7 @@ export const ClassroomStep: React.FC<ClassroomStepProps> = ({
 
                         <div className="flex flex-col sm:flex-row gap-4 mt-2">
                             <button
-                                onClick={onLeaveClassroom}
+                                onClick={() => setIsLeaveModalOpen(true)}
                                 className="w-full py-3.5 bg-red-950/20 hover:bg-red-900/30 border border-red-500/20 hover:border-red-500/40 text-red-400 font-extrabold text-sm rounded-2xl shadow-sm transition-all duration-300 hover:scale-[1.01] cursor-pointer flex items-center justify-center gap-2"
                             >
                                 Leave Classroom

@@ -595,11 +595,13 @@ export const useAppStore = create<AppState>()(
         get().addLog(`Student Device ID configured to: ${sanitized}`);
       },
       setClassroomId: (id, teacherName, showQuizAnswers, consultationHours) => {
+        const curUser = get().currentUser;
         set({
           classroomId: id,
           teacherName: teacherName !== undefined ? teacherName : (id ? get().teacherName : null),
           showQuizAnswers: showQuizAnswers !== undefined ? showQuizAnswers : get().showQuizAnswers,
           consultationHours: consultationHours !== undefined ? consultationHours : get().consultationHours,
+          currentUser: curUser ? { ...curUser, classroomId: id || undefined } : curUser,
         });
         if (!id) {
           set({ activeSubjects: ['Mathematics', 'English'], teacherName: null });
@@ -627,21 +629,25 @@ export const useAppStore = create<AppState>()(
               await saveLocalItemBank(bank);
               // Also fetch active subjects and classroom details offered by the teacher
               try {
-                const subRes = await fetch(`${resolvedUrl}/api/classroom/active-subjects?classroomId=${id}`);
+                const subRes = await fetch(`${resolvedUrl}/api/classroom/active-subjects?classroomId=${encodeURIComponent(id)}`);
                 if (subRes.ok) {
                   const subData = await subRes.json();
+                  const deactivated: string[] = Array.isArray(subData.deactivatedSubjects) ? subData.deactivatedSubjects : [];
                   if (subData.subjects && Array.isArray(subData.subjects)) {
-                    set({ activeSubjects: subData.subjects });
+                    set({ activeSubjects: subData.subjects.filter((s: string) => !deactivated.includes(s)) });
                   }
                 }
               } catch (subErr) {
                 console.error('[Store] Failed to fetch active subjects:', subErr);
               }
-              // Auto-fetch teacher name, school year, consultation schedule, and answer review visibility
+              // Auto-fetch teacher name, grade level, school year, consultation schedule, and answer review visibility
               try {
                 const verRes = await fetch(`${resolvedUrl}/api/classroom/verify?code=${encodeURIComponent(id)}`);
                 if (verRes.ok) {
                   const verData = await verRes.json();
+                  if (verData.gradeLevel) {
+                    set({ preferredGrade: Number(verData.gradeLevel) });
+                  }
                   if (verData.teacherName) {
                     set({ teacherName: verData.teacherName });
                   }

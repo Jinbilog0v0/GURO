@@ -381,11 +381,7 @@ export function StudentDashboard() {
     if (!verifiedClassroom) return;
 
     if (verifiedClassroom.gradeLevel && Number(verifiedClassroom.gradeLevel) !== Number(preferredGrade)) {
-
-      toast.error(`Grade Level Mismatch: This classroom is strictly for Grade ${verifiedClassroom.gradeLevel} students. Your profile is set to Grade ${preferredGrade}.`);
-
-      return;
-
+      toast.success(`Profile switched to Grade ${verifiedClassroom.gradeLevel} to match classroom.`);
     }
 
     const code = verifiedClassroom.classroomId;

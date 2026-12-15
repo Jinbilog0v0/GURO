@@ -206,7 +206,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                 {/* 7-day activity */}
                 <div className="bg-[var(--bg-card)] rounded-2xl p-5 shadow-sm border border-[var(--border-color)] flex flex-col gap-4">
                     <div className="flex items-center gap-2">
-                        <Activity className="size-4 text-[#11428E]" />
+                        <Activity className="size-4 text-[var(--accent-primary-text)]" />
                         <h2 className="font-extrabold text-[var(--text-main)] text-sm">This Week</h2>
                         <span className="text-xs text-[var(--text-muted)] ml-1">Days you studied</span>
                     </div>
@@ -217,13 +217,13 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                                     day.active
                                         ? 'bg-[#11428E] border-[#11428E]'
                                         : day.isToday
-                                        ? 'border-[#11428E]/40 bg-[#11428E]/5'
+                                        ? 'border-[var(--accent-primary-text)]/40 bg-[var(--accent-primary-text)]/10'
                                         : 'bg-[var(--bg-main)] border-[var(--border-color)]'
                                 }`}>
                                     {day.active && <Flame className="size-4 text-white" />}
-                                    {!day.active && day.isToday && <Clock className="size-3.5 text-[#11428E]/60" />}
+                                    {!day.active && day.isToday && <Clock className="size-3.5 text-[var(--accent-primary-text)]" />}
                                 </div>
-                                <span className={`text-[10px] font-bold ${day.active ? 'text-[#11428E]' : 'text-[var(--text-muted)]'}`}>
+                                <span className={`text-[10px] font-bold ${day.active ? 'text-[var(--text-main)]' : 'text-[var(--text-muted)]'}`}>
                                     {day.label}
                                 </span>
                             </div>
@@ -234,7 +234,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                 {/* Subject breakdown */}
                 <div className="bg-[var(--bg-card)] rounded-2xl p-5 shadow-sm border border-[var(--border-color)] flex flex-col gap-4">
                     <div className="flex items-center gap-2">
-                        <TrendingUp className="size-4 text-[#11428E]" />
+                        <TrendingUp className="size-4 text-[var(--accent-primary-text)]" />
                         <h2 className="font-extrabold text-[var(--text-main)] text-sm">Subject Progress</h2>
                         <span className="text-xs text-[var(--text-muted)] ml-1">Avg score per subject & grade</span>
                     </div>
@@ -250,8 +250,8 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             {subject === 'Mathematics'
-                                                ? <Calculator className="size-4 text-[#11428E]" />
-                                                : <BookOpen className="size-4 text-purple-500" />
+                                                ? <Calculator className="size-4 text-[var(--accent-primary-text)]" />
+                                                : <BookOpen className="size-4 text-purple-400" />
                                             }
                                             <span className="text-sm font-semibold text-[var(--text-main)]">{subject} · Grade {grade}</span>
                                             <span className="text-[11px] text-[var(--text-muted)]">{attempts} attempt{attempts !== 1 ? 's' : ''}</span>
@@ -271,7 +271,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                 {recentActivity.length > 0 && (
                     <div className="bg-[var(--bg-card)] rounded-2xl p-5 shadow-sm border border-[var(--border-color)] flex flex-col gap-4">
                         <div className="flex items-center gap-2">
-                            <Clock className="size-4 text-[#11428E]" />
+                            <Clock className="size-4 text-[var(--accent-primary-text)]" />
                             <h2 className="font-extrabold text-[var(--text-main)] text-sm">Recent Activity</h2>
                         </div>
                         <div className="flex flex-col divide-y divide-[var(--border-color)]">

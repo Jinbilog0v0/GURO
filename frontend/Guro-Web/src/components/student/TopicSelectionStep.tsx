@@ -10,6 +10,8 @@ export interface TopicStat {
 export interface TopicSelectionStepProps {
     selectedSubject: string;
     selectedGrade: number;
+    activeSubjects?: string[];
+    onSelectSubject?: (subject: 'Mathematics' | 'English') => void;
     isEnglishLocked: boolean;
     englishLockReason?: string;
     itemBankLoading: boolean;
@@ -24,6 +26,8 @@ export interface TopicSelectionStepProps {
 export const TopicSelectionStep: React.FC<TopicSelectionStepProps> = ({
     selectedSubject,
     selectedGrade,
+    activeSubjects = ['Mathematics', 'English'],
+    onSelectSubject,
     isEnglishLocked,
     englishLockReason,
     itemBankLoading,
@@ -53,6 +57,40 @@ export const TopicSelectionStep: React.FC<TopicSelectionStepProps> = ({
                     <p className="text-sm font-medium text-[var(--text-muted)] mt-1.5">
                         Select a topic to start your diagnostic quest · Grade {selectedGrade}
                     </p>
+
+                    {/* Subject Switcher Tabs (view Math or English directly on Lessons page) */}
+                    {onSelectSubject && activeSubjects.length > 0 && (
+                        <div className="mt-4 inline-flex items-center gap-2 p-1.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)]">
+                            {(['Mathematics', 'English'] as const)
+                                .filter((subj) => activeSubjects.includes(subj))
+                                .map((subj) => {
+                                    const active = selectedSubject === subj;
+                                    const locked = subj === 'English' && isEnglishLocked;
+                                    return (
+                                        <button
+                                            key={subj}
+                                            type="button"
+                                            onClick={() => onSelectSubject(subj)}
+                                            className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-all cursor-pointer ${
+                                                active
+                                                    ? subj === 'Mathematics'
+                                                        ? 'bg-[#11428E] text-white shadow-sm'
+                                                        : 'bg-purple-600 text-white shadow-sm'
+                                                    : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
+                                            }`}
+                                        >
+                                            {subj === 'Mathematics' ? (
+                                                <Calculator className="size-3.5" />
+                                            ) : (
+                                                <BookOpen className="size-3.5" />
+                                            )}
+                                            <span>{subj}</span>
+                                            {locked && <Lock className="size-3 opacity-80" />}
+                                        </button>
+                                    );
+                                })}
+                        </div>
+                    )}
                     <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)]">
                         <span>Adaptive Level:</span>
                         <span className={

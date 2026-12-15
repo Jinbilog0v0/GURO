@@ -3,6 +3,7 @@ import { Calculator, BookOpen, Trophy, TrendingUp, Lock, Play, Rocket, ShoppingB
 import { SubjectCard } from './SubjectCard';
 import { StatCard } from './StatCard';
 import { StudentProfile } from './StudentProfile';
+import { LeaveClassroomModal } from './LeaveClassroomModal';
 
 interface DashboardStepProps {
     userName: string;
@@ -125,6 +126,7 @@ export const DashboardStep: React.FC<DashboardStepProps> = ({
 }) => {
     const [isShopOpen, setIsShopOpen] = useState(false);
     const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
+    const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
     const [joinCodeInput, setJoinCodeInput] = useState('');
     const [isJoining, setIsJoining] = useState(false);
     const [mascotMessage, setMascotMessage] = useState('');
@@ -331,7 +333,7 @@ export const DashboardStep: React.FC<DashboardStepProps> = ({
                     <div className="flex items-center gap-3 w-full md:w-auto justify-end">
                         {classroomCode ? (
                             <button
-                                onClick={onLeaveClassroom}
+                                onClick={() => setIsLeaveModalOpen(true)}
                                 className="w-full sm:w-auto px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs rounded-2xl shadow-md transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
                             >
                                 Leave Class
@@ -680,6 +682,12 @@ export const DashboardStep: React.FC<DashboardStepProps> = ({
                     </div>
                 </div>
             )}
+            <LeaveClassroomModal
+                isOpen={isLeaveModalOpen}
+                classroomCode={classroomCode}
+                onClose={() => setIsLeaveModalOpen(false)}
+                onConfirm={() => onLeaveClassroom?.()}
+            />
         </div>
     );
 };

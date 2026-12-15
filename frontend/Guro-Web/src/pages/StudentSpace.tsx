@@ -581,8 +581,20 @@ export const StudentSpace: React.FC<StudentSpaceProps> = ({ onExit, onLogout, cu
                     return false;
                 }
 
+                if (currentUser) {
+                    try {
+                        const sessionRaw = localStorage.getItem('guro_user_session');
+                        if (sessionRaw) {
+                            const session = JSON.parse(sessionRaw);
+                            session.classroomId = data.classroomId;
+                            localStorage.setItem('guro_user_session', JSON.stringify(session));
+                        }
+                        currentUser.classroomId = data.classroomId;
+                    } catch {}
+                }
+
                 toast.success(`Successfully joined ${data.teacherName ? `${data.teacherName}'s ` : ''}Grade ${effectiveGrade} classroom!`);
-                fetchItemBank(data.classroomId);
+                await fetchItemBank(data.classroomId);
                 return true;
             } else {
                 const errData = await res.json().catch(() => ({}));
@@ -1247,6 +1259,8 @@ export const StudentSpace: React.FC<StudentSpaceProps> = ({ onExit, onLogout, cu
                         <TopicSelectionStep
                             selectedSubject={selectedSubject}
                             selectedGrade={selectedGrade}
+                            activeSubjects={activeSubjects}
+                            onSelectSubject={(subj) => setSelectedSubject(subj)}
                             isEnglishLocked={isEnglishLocked}
                             englishLockReason={englishLockReason}
                             itemBankLoading={itemBankLoading}
