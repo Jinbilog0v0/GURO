@@ -13,6 +13,7 @@ import {
   Alert,
   Switch,
   Modal,
+  Clipboard,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -29,6 +30,8 @@ import {
   Volume2,
   ChevronRight,
   Star,
+  Key,
+  Copy,
 } from 'lucide-react-native';
 
 import { Colors } from '../theme/colors';
@@ -102,6 +105,9 @@ export function ProfileScreen() {
   const [teacherForgotPinNotice, setTeacherForgotPinNotice] = useState(false);
 
   const studentName = guestName ?? currentUser?.name ?? 'Explorer';
+  const studentAccessCode =
+    (currentUser as any)?.parent_access_token ||
+    getParentAccessCode(studentId || currentUser?.userId || guestName || 'STUDENT');
   const outfitEmoji = mascotOutfit !== 'default' ? (OUTFIT_OPTIONS.find(o => o.key === mascotOutfit)?.emoji || '') : '';
 
   // ── PIN ─────────────────────────────────────────────────────────────────────
@@ -259,6 +265,32 @@ export function ProfileScreen() {
                 {currentUser.email}
               </Text>
             )}
+            <TouchableOpacity
+              onPress={() => {
+                Clipboard.setString(studentAccessCode);
+                toast.success('6-digit student code copied!');
+              }}
+              activeOpacity={0.75}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 6,
+                marginTop: 6,
+                paddingHorizontal: Spacing.md,
+                paddingVertical: 5,
+                borderRadius: Radius.full,
+                backgroundColor: 'rgba(245, 158, 11, 0.12)',
+                borderWidth: 1,
+                borderColor: 'rgba(245, 158, 11, 0.3)',
+              }}
+              accessibilityLabel={`Student code ${studentAccessCode}`}
+            >
+              <Key size={13} color="#D97706" />
+              <Text style={{ fontFamily: Fonts.bodyBold, fontSize: FontSizes.xs, color: '#B45309', letterSpacing: 1.5 }}>
+                Code: {studentAccessCode}
+              </Text>
+              <Copy size={12} color="#D97706" />
+            </TouchableOpacity>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap', justifyContent: 'center' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
