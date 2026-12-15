@@ -10,14 +10,16 @@
               "definition": "The top number (numerator) tells how many parts you have; the bottom number (denominator) tells total equal parts.",
               "examples": [
                 "In 3/4, 3 is the numerator and 4 is the denominator."
-              ]
+              ],
+              "competencyId": "C1"
             },
             {
               "term": "Like Fractions",
               "definition": "Fractions that have the exact same denominator.",
               "examples": [
                 "1/4 and 2/4 have the same denominator (4)."
-              ]
+              ],
+              "competencyId": "C2"
             }
           ],
           "refresherQuiz": [
@@ -30,7 +32,8 @@
                 "2"
               ],
               "correctAnswer": "3",
-              "explanation": "Correct! The numerator is the top number in a fraction."
+              "explanation": "Correct! The numerator is the top number in a fraction.",
+              "competencyId": "C1"
             },
             {
               "questionText": "Quick Check: What is 1/4 + 2/4?",
@@ -41,12 +44,27 @@
                 "1/2"
               ],
               "correctAnswer": "3/4",
-              "explanation": "Correct! When denominators match, simply add the top numbers: 1 + 2 = 3/4."
+              "explanation": "Correct! When denominators match, simply add the top numbers: 1 + 2 = 3/4.",
+              "competencyId": "C2"
             }
           ],
           "summary": [
             "Numerators count parts; denominators count total equal pieces.",
             "To add like fractions, add the top numbers and keep the denominator."
+          ],
+          "competencies": [
+            {
+              "id": "C1",
+              "melcCode": "M4NS-IIa-1",
+              "description": "At the end of this lesson, students are expected to identify the numerator, denominator, and types of fractions.",
+              "bloomLevel": "Remembering"
+            },
+            {
+              "id": "C2",
+              "melcCode": "M4NS-IIg-83",
+              "description": "At the end of this lesson, students are expected to perform addition and subtraction of similar and dissimilar fractions accurately.",
+              "bloomLevel": "Applying"
+            }
           ]
         },
         "Easy": {
@@ -64,7 +82,8 @@
               "feedback": {
                 "en": "Since the denominators are the same, simply add the numerators: 1 + 2 = 3. Keep the denominator: 3/4.",
                 "fil": "Since the denominators are the same, simply add the numerators: 1 + 2 = 3. Keep the denominator: 3/4."
-              }
+              },
+              "competencyId": "C1"
             }
           ]
         }
@@ -80,14 +99,16 @@
               "definition": "Positions to the right of the decimal point: tenths (0.1) and hundredths (0.01).",
               "examples": [
                 "In 0.25, 2 is in the tenths place and 5 is in the hundredths place."
-              ]
+              ],
+              "competencyId": "C1"
             },
             {
               "term": "Decimal Multiplication",
               "definition": "Multiply numbers as whole numbers first, then count total decimal places in factors to place the point in the product.",
               "examples": [
-                "0.5 \u00d7 0.2 = 0.10 (2 decimal places total)."
-              ]
+                "0.5 × 0.2 = 0.10 (2 decimal places total)."
+              ],
+              "competencyId": "C2"
             }
           ],
           "refresherQuiz": [
@@ -100,7 +121,8 @@
                 "75"
               ],
               "correctAnswer": "7",
-              "explanation": "Correct! The first digit to the right of the decimal point is the tenths place."
+              "explanation": "Correct! The first digit to the right of the decimal point is the tenths place.",
+              "competencyId": "C1"
             },
             {
               "questionText": "Quick Check: Multiply 0.3 by 0.3. What is the result?",
@@ -111,12 +133,27 @@
                 "0.009"
               ],
               "correctAnswer": "0.09",
-              "explanation": "Correct! 3 \u00d7 3 = 9. Counting 2 decimal places gives 0.09."
+              "explanation": "Correct! 3 × 3 = 9. Counting 2 decimal places gives 0.09.",
+              "competencyId": "C2"
             }
           ],
           "summary": [
             "Decimals extend place values into parts of ten and hundred.",
             "Always align decimal places when performing arithmetic."
+          ],
+          "competencies": [
+            {
+              "id": "C1",
+              "melcCode": "M5NS-IIa-104.2",
+              "description": "At the end of this lesson, students are expected to read, write, and determine the place value of decimal numbers.",
+              "bloomLevel": "Understanding"
+            },
+            {
+              "id": "C2",
+              "melcCode": "M5NS-IIb-106.1",
+              "description": "At the end of this lesson, students are expected to compare, round, and perform operations on decimal numbers accurately.",
+              "bloomLevel": "Applying"
+            }
           ]
         },
         "Average": {
@@ -134,7 +171,8 @@
               "feedback": {
                 "en": "Multiplying 5 by 2 gives 10. Since there are two decimal places in total in the factors, place the decimal point two spaces left: 0.10 or 0.1.",
                 "fil": "Multiplying 5 by 2 gives 10. Since there are two decimal places in total in the factors, place the decimal point two spaces left: 0.10 or 0.1."
-              }
+              },
+              "competencyId": "C1"
             }
           ]
         }
@@ -150,14 +188,16 @@
               "definition": "A variable is a letter representing an unknown number (e.g. x). An equation states that two expressions are equal.",
               "examples": [
                 "In 3x - 5 = 16, x is the variable."
-              ]
+              ],
+              "competencyId": "C1"
             },
             {
               "term": "Inverse Operations",
               "definition": "Operations that undo each other, used to isolate the variable on one side.",
               "examples": [
                 "Addition undoes subtraction; division undoes multiplication."
-              ]
+              ],
+              "competencyId": "C2"
             }
           ],
           "refresherQuiz": [
@@ -170,7 +210,8 @@
                 "Divide by 15"
               ],
               "correctAnswer": "Subtract 8 from both sides",
-              "explanation": "Correct! Subtraction is the inverse operation of addition."
+              "explanation": "Correct! Subtraction is the inverse operation of addition.",
+              "competencyId": "C1"
             },
             {
               "questionText": "Quick Check: Solve for x in 2x = 10.",
@@ -181,12 +222,27 @@
                 "x = 20"
               ],
               "correctAnswer": "x = 5",
-              "explanation": "Correct! Divide both sides by 2: 10 / 2 = 5."
+              "explanation": "Correct! Divide both sides by 2: 10 / 2 = 5.",
+              "competencyId": "C2"
             }
           ],
           "summary": [
             "Variables represent unknown quantities.",
             "Use inverse operations on both sides of the equation to isolate the variable."
+          ],
+          "competencies": [
+            {
+              "id": "C1",
+              "melcCode": "M6AL-IIIe-16",
+              "description": "At the end of this lesson, students are expected to differentiate expressions from equations and identify variables and constants.",
+              "bloomLevel": "Understanding"
+            },
+            {
+              "id": "C2",
+              "melcCode": "M6AL-IIIf-19",
+              "description": "At the end of this lesson, students are expected to translate word phrases and solve simple linear equations accurately.",
+              "bloomLevel": "Applying"
+            }
           ]
         },
         "Difficult": {
@@ -204,7 +260,8 @@
               "feedback": {
                 "en": "Add 5 to both sides to get 3x = 21, then divide by 3 to find x = 7.",
                 "fil": "Add 5 to both sides to get 3x = 21, then divide by 3 to find x = 7."
-              }
+              },
+              "competencyId": "C1"
             }
           ]
         }
@@ -223,7 +280,8 @@
               "examples": [
                 "Her cheeks are like red roses.",
                 "Brave as a lion."
-              ]
+              ],
+              "competencyId": "C1"
             },
             {
               "term": "Metaphor",
@@ -231,7 +289,8 @@
               "examples": [
                 "Time is gold.",
                 "He is a shining star."
-              ]
+              ],
+              "competencyId": "C2"
             }
           ],
           "refresherQuiz": [
@@ -244,7 +303,8 @@
                 "Books are keys to wisdom."
               ],
               "correctAnswer": "She is as fast as a cheetah.",
-              "explanation": "Correct! It uses 'as...as' to make a direct comparison."
+              "explanation": "Correct! It uses 'as...as' to make a direct comparison.",
+              "competencyId": "C1"
             },
             {
               "questionText": "Quick Check: 'Time is money' is an example of which figure of speech?",
@@ -255,12 +315,27 @@
                 "Hyperbole"
               ],
               "correctAnswer": "Metaphor",
-              "explanation": "Correct! It compares time directly to money without using 'like' or 'as'."
+              "explanation": "Correct! It compares time directly to money without using 'like' or 'as'.",
+              "competencyId": "C2"
             }
           ],
           "summary": [
             "Similes use 'like' or 'as' for comparison.",
             "Metaphors compare directly without 'like' or 'as'."
+          ],
+          "competencies": [
+            {
+              "id": "C1",
+              "melcCode": "EN4V-IIe-34",
+              "description": "At the end of this lesson, students are expected to identify and distinguish similes, metaphors, and personification.",
+              "bloomLevel": "Understanding"
+            },
+            {
+              "id": "C2",
+              "melcCode": "EN4RC-IIe-30",
+              "description": "At the end of this lesson, students are expected to interpret the meaning of figurative language in sentences and texts.",
+              "bloomLevel": "Analyzing"
+            }
           ]
         },
         "Easy": {
@@ -277,7 +352,8 @@
               "feedback": {
                 "en": "A simile compares two things using 'like' or 'as'. Here, cheeks are compared to roses using 'like'.",
                 "fil": "Ang simile ay naghahambing gamit ang 'like' o 'as'. Dito, inihambing ang pisngi sa rosas gamit ang 'like'."
-              }
+              },
+              "competencyId": "C1"
             },
             {
               "id": "ENG-G4-SWIPE-002",
@@ -291,7 +367,8 @@
               "feedback": {
                 "en": "A metaphor makes a direct comparison without using 'like' or 'as'.",
                 "fil": "Ang metapora ay direktang paghahambing nang hindi gumagamit ng 'like' o 'as'."
-              }
+              },
+              "competencyId": "C2"
             },
             {
               "id": "ENG-G4-SWIPE-003",
@@ -305,7 +382,8 @@
               "feedback": {
                 "en": "A simile compares using 'as... as'. Here, bravery is compared to a lion.",
                 "fil": "Ang simile ay gumagamit ng 'as' upang maghambing ng katapangan sa isang leon."
-              }
+              },
+              "competencyId": "C1"
             },
             {
               "id": "ENG-G4-FIG-001",
@@ -320,7 +398,8 @@
               "feedback": {
                 "en": "A simile compares two things using \"like\" or \"as\". Here, cheeks are compared to roses using \"like\".",
                 "fil": "A simile compares two things using \"like\" or \"as\". Here, cheeks are compared to roses using \"like\"."
-              }
+              },
+              "competencyId": "C2"
             }
           ]
         }
@@ -336,28 +415,32 @@
               "definition": "The central or most important point the author wants to communicate in a paragraph or passage.",
               "examples": [
                 "In a paragraph about dogs being loyal, the main idea is 'Dogs are loyal companions.'"
-              ]
+              ],
+              "competencyId": "C1"
             },
             {
               "term": "Supporting Details",
               "definition": "Facts, examples, or reasons that explain or prove the main idea.",
               "examples": [
                 "'Dogs guide the blind' and 'Dogs alert owners to danger' support the idea that dogs are loyal."
-              ]
+              ],
+              "competencyId": "C2"
             },
             {
               "term": "Inference",
               "definition": "A conclusion you draw based on evidence in the text combined with what you already know.",
               "examples": [
                 "If a character keeps checking the clock, you can infer they are anxious or waiting for something."
-              ]
+              ],
+              "competencyId": "C1"
             },
             {
               "term": "Context Clues",
               "definition": "Words or phrases surrounding an unfamiliar word that help you figure out its meaning.",
               "examples": [
-                "'The diligent student studied every night' \u2014 diligent means hardworking."
-              ]
+                "'The diligent student studied every night' — diligent means hardworking."
+              ],
+              "competencyId": "C2"
             }
           ],
           "refresherQuiz": [
@@ -370,7 +453,8 @@
                 "A fact listed in the passage."
               ],
               "correctAnswer": "The most important point the author wants to share.",
-              "explanation": "Correct! The main idea is the central message the entire paragraph revolves around."
+              "explanation": "Correct! The main idea is the central message the entire paragraph revolves around.",
+              "competencyId": "C1"
             },
             {
               "questionText": "Quick Check: What are supporting details?",
@@ -381,14 +465,29 @@
                 "The beginning and ending sentences only."
               ],
               "correctAnswer": "Facts or examples that explain or prove the main idea.",
-              "explanation": "Correct! Supporting details back up and strengthen the main idea."
+              "explanation": "Correct! Supporting details back up and strengthen the main idea.",
+              "competencyId": "C2"
             }
           ],
           "summary": [
-            "The main idea is the most important point in a passage \u2014 often found in the first or last sentence.",
+            "The main idea is the most important point in a passage — often found in the first or last sentence.",
             "Supporting details are facts, reasons, or examples that explain the main idea.",
             "Use context clues to figure out unfamiliar word meanings.",
-            "Inferences go beyond the text \u2014 combine what the author says with what you know."
+            "Inferences go beyond the text — combine what the author says with what you know."
+          ],
+          "competencies": [
+            {
+              "id": "C1",
+              "melcCode": "EN5RC-Ia-2.1",
+              "description": "At the end of this lesson, students are expected to identify key story elements including characters, setting, and plot.",
+              "bloomLevel": "Remembering"
+            },
+            {
+              "id": "C2",
+              "melcCode": "EN5RC-Ic-2.23",
+              "description": "At the end of this lesson, students are expected to analyze cause-and-effect, sequence of events, and the main theme.",
+              "bloomLevel": "Analyzing"
+            }
           ]
         },
         "Average": {
@@ -406,7 +505,8 @@
               "feedback": {
                 "en": "The paragraph shows how Maria worked hard (\"diligently every night\") and was rewarded with success (\"won first place\").",
                 "fil": "The paragraph shows how Maria worked hard (\"diligently every night\") and was rewarded with success (\"won first place\")."
-              }
+              },
+              "competencyId": "C1"
             }
           ]
         }
@@ -421,7 +521,8 @@
               "examples": [
                 "The big blue balloon",
                 "She is a happy student."
-              ]
+              ],
+              "competencyId": "C1"
             },
             {
               "term": "Comparative Adjective",
@@ -429,7 +530,8 @@
               "examples": [
                 "This cat is faster than that one.",
                 "Math is more exciting than reading."
-              ]
+              ],
+              "competencyId": "C2"
             },
             {
               "term": "Superlative Adjective",
@@ -437,7 +539,8 @@
               "examples": [
                 "Mount Everest is the highest mountain.",
                 "He is the most helpful boy in class."
-              ]
+              ],
+              "competencyId": "C1"
             }
           ],
           "refresherQuiz": [
@@ -450,7 +553,8 @@
                 "Cat"
               ],
               "correctAnswer": "Gigantic",
-              "explanation": "Correct! 'Gigantic' is an adjective describing the size of a noun."
+              "explanation": "Correct! 'Gigantic' is an adjective describing the size of a noun.",
+              "competencyId": "C1"
             },
             {
               "questionText": "Quick Check: What suffix is added to compare two items (Comparative)?",
@@ -461,13 +565,28 @@
                 "-ly"
               ],
               "correctAnswer": "-er",
-              "explanation": "Correct! Comparative adjectives usually end in '-er' (e.g., taller, faster)."
+              "explanation": "Correct! Comparative adjectives usually end in '-er' (e.g., taller, faster).",
+              "competencyId": "C2"
             }
           ],
           "summary": [
             "Adjectives describe nouns (people, places, things).",
             "Use comparative adjectives to compare 2 things (usually ending in -er).",
             "Use superlative adjectives to compare 3 or more things (usually ending in -est)."
+          ],
+          "competencies": [
+            {
+              "id": "C1",
+              "melcCode": "EN5G-IIa-3.9",
+              "description": "At the end of this lesson, students are expected to identify descriptive, limiting, and degree forms of adjectives.",
+              "bloomLevel": "Understanding"
+            },
+            {
+              "id": "C2",
+              "melcCode": "EN5G-IIb-3.9",
+              "description": "At the end of this lesson, students are expected to use the correct order and degrees of comparison of adjectives in sentences.",
+              "bloomLevel": "Applying"
+            }
           ]
         },
         "Easy": {
@@ -485,7 +604,8 @@
               "feedback": {
                 "en": "An adjective describes a noun or pronoun. In this sentence, \"big\" describes the noun \"dog\".",
                 "fil": "An adjective describes a noun or pronoun. In this sentence, \"big\" describes the noun \"dog\"."
-              }
+              },
+              "competencyId": "C1"
             }
           ]
         },
@@ -504,7 +624,8 @@
               "feedback": {
                 "en": "\"Faster\" is the comparative form of \"fast\" and is used when comparing exactly two things, like \"my cat\" and \"your cat\".",
                 "fil": "\"Faster\" is the comparative form of \"fast\" and is used when comparing exactly two things, like \"my cat\" and \"your cat\"."
-              }
+              },
+              "competencyId": "C1"
             },
             {
               "id": "ENG-G5-ADJ-003",
@@ -519,7 +640,8 @@
               "feedback": {
                 "en": "\"Tallest\" is the superlative form of \"tall\" and is used when comparing three or more things, or when describing the upper limit of a quality among many, like all mountains in the world.",
                 "fil": "\"Tallest\" is the superlative form of \"tall\" and is used when comparing three or more things, or when describing the upper limit of a quality among many, like all mountains in the world."
-              }
+              },
+              "competencyId": "C2"
             },
             {
               "id": "ENG-G5-ADJ-GF1",
@@ -535,7 +657,8 @@
               "feedback": {
                 "en": "'Playful' is an adjective that describes the noun 'ball' in a fun context.",
                 "fil": "'Playful' is an adjective that describes the noun 'ball' in a fun context."
-              }
+              },
+              "competencyId": "C1"
             }
           ]
         },
@@ -554,7 +677,8 @@
               "feedback": {
                 "en": "Since the sentence compares \"three runners,\" the superlative form \"quickest\" is required to describe the one at the upper limit of speed.",
                 "fil": "Since the sentence compares \"three runners,\" the superlative form \"quickest\" is required to describe the one at the upper limit of speed."
-              }
+              },
+              "competencyId": "C1"
             },
             {
               "id": "ENG-G5-ADJ-005",
@@ -569,7 +693,8 @@
               "feedback": {
                 "en": "An adjective modifies a noun or pronoun. \"Beautifully\" is an adverb because it describes how she sings (a verb). There is no word describing a noun or pronoun in this specific phrase.",
                 "fil": "An adjective modifies a noun or pronoun. \"Beautifully\" is an adverb because it describes how she sings (a verb). There is no word describing a noun or pronoun in this specific phrase."
-              }
+              },
+              "competencyId": "C2"
             },
             {
               "id": "ENG-G5-ADJ-GF2",
@@ -592,7 +717,8 @@
               "feedback": {
                 "en": "The correct antonym pairs are Hot/Cold, Fast/Slow, and Big/Small.",
                 "fil": "The correct antonym pairs are Hot/Cold, Fast/Slow, and Big/Small."
-              }
+              },
+              "competencyId": "C1"
             }
           ]
         }
@@ -607,29 +733,33 @@
               "term": "Idiom",
               "definition": "A group of words with a figurative meaning that is different from its literal meaning.",
               "examples": [
-                "'Break a leg' does not mean physically break your leg \u2014 it means 'Good luck!'"
-              ]
+                "'Break a leg' does not mean physically break your leg — it means 'Good luck!'"
+              ],
+              "competencyId": "C1"
             },
             {
               "term": "Figurative Meaning",
               "definition": "The intended, non-literal interpretation of a phrase based on common usage.",
               "examples": [
                 "'It's raining cats and dogs' means it is raining very heavily, not that animals are falling from the sky."
-              ]
+              ],
+              "competencyId": "C2"
             },
             {
               "term": "Literal Meaning",
               "definition": "The exact, word-for-word meaning of a phrase.",
               "examples": [
-                "'She ran to the store' \u2014 literal: she physically ran to a shop."
-              ]
+                "'She ran to the store' — literal: she physically ran to a shop."
+              ],
+              "competencyId": "C1"
             },
             {
               "term": "Context",
               "definition": "The surrounding words and situation that help reveal the intended meaning of an idiom.",
               "examples": [
                 "Knowing that someone is nervous before a performance tells you 'Break a leg' means 'Good luck!'"
-              ]
+              ],
+              "competencyId": "C2"
             }
           ],
           "refresherQuiz": [
@@ -642,7 +772,8 @@
                 "A word borrowed from another language."
               ],
               "correctAnswer": "A phrase whose figurative meaning differs from its word-by-word definition.",
-              "explanation": "Correct! Idioms have a special figurative meaning you cannot guess just from the individual words."
+              "explanation": "Correct! Idioms have a special figurative meaning you cannot guess just from the individual words.",
+              "competencyId": "C1"
             },
             {
               "questionText": "Quick Check: What does 'hit the books' mean?",
@@ -653,14 +784,29 @@
                 "To organize your school bag."
               ],
               "correctAnswer": "To start studying.",
-              "explanation": "Correct! 'Hit the books' is an idiom meaning to study or begin studying."
+              "explanation": "Correct! 'Hit the books' is an idiom meaning to study or begin studying.",
+              "competencyId": "C2"
             }
           ],
           "summary": [
             "Idioms are phrases with figurative, non-literal meanings.",
             "You cannot understand an idiom by translating each word individually.",
-            "Use context clues \u2014 the surrounding situation \u2014 to figure out what an idiom means.",
+            "Use context clues — the surrounding situation — to figure out what an idiom means.",
             "Common Filipino-English idioms include: 'burn the midnight oil' (study late), 'bite the bullet' (endure pain bravely), 'break a leg' (good luck)."
+          ],
+          "competencies": [
+            {
+              "id": "C1",
+              "melcCode": "EN6V-Ia-12.3.1",
+              "description": "At the end of this lesson, students are expected to infer the meaning of common idiomatic expressions using context clues.",
+              "bloomLevel": "Understanding"
+            },
+            {
+              "id": "C2",
+              "melcCode": "EN6WC-Ia-2.2.2",
+              "description": "At the end of this lesson, students are expected to use appropriate idiomatic expressions accurately in sentences.",
+              "bloomLevel": "Applying"
+            }
           ]
         },
         "Difficult": {
@@ -678,7 +824,8 @@
               "feedback": {
                 "en": "The idiom refers to staying awake late into the night working or studying, historically by the light of an oil lamp.",
                 "fil": "The idiom refers to staying awake late into the night working or studying, historically by the light of an oil lamp."
-              }
+              },
+              "competencyId": "C1"
             }
           ]
         }

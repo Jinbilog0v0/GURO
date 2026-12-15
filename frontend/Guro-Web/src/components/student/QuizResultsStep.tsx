@@ -25,6 +25,10 @@ interface QuizResultsStepProps {
     earnedXP?: number;
     answeredQuestions?: AnsweredQuestion[];
     competencies?: LearningCompetency[];
+    studyCheckpoints?: {
+        readCompleted: boolean;
+        quickCheckByCompetency: Record<string, { correct: number; total: number }>;
+    };
     showQuizAnswers?: boolean;
     onBackToSubjects: () => void;
     onTryAgain: () => void;
@@ -153,6 +157,7 @@ export const QuizResultsStep: React.FC<QuizResultsStepProps> = ({
     earnedXP,
     answeredQuestions = [],
     competencies = [],
+    studyCheckpoints,
     showQuizAnswers = true,
     onBackToSubjects,
     onTryAgain,
@@ -335,14 +340,20 @@ export const QuizResultsStep: React.FC<QuizResultsStepProps> = ({
                                                     </span>
                                                 </div>
                                                 <span className={`shrink-0 text-xs font-extrabold tabular-nums ${pct >= 75 ? 'text-emerald-600' : pct >= 50 ? 'text-amber-600' : 'text-rose-600'}`}>
-                                                    {correct}/{total} ({pct}%)
+                                                    {correct}/{total} ({pct}%) · {pct >= 75 ? 'Met ✓' : 'Needs Review'}
                                                 </span>
                                             </div>
-                                            {comp.melcCode && (
-                                                <span className="text-[10px] font-bold text-[var(--text-muted)]">
-                                                    MELC: {comp.melcCode}
-                                                </span>
-                                            )}
+                                            <div className="flex items-center gap-2 flex-wrap text-[10px] font-bold text-[var(--text-muted)]">
+                                                {comp.melcCode && <span>MELC: {comp.melcCode}</span>}
+                                                {studyCheckpoints?.readCompleted && (
+                                                    <span className="text-emerald-600 dark:text-emerald-400">Reading: Covered ✓</span>
+                                                )}
+                                                {studyCheckpoints?.quickCheckByCompetency?.[comp.id] && (
+                                                    <span>
+                                                        Quick Check: {studyCheckpoints.quickCheckByCompetency[comp.id].correct}/{studyCheckpoints.quickCheckByCompetency[comp.id].total}
+                                                    </span>
+                                                )}
+                                            </div>
                                         </div>
                                     ))}
                                 </div>

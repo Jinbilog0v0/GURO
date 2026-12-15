@@ -42,6 +42,7 @@ import {
   Check,
   FileEdit,
   Target,
+  Clock,
 } from 'lucide-react-native';
 import itemBankData from '../../assets/item_bank.json';
 
@@ -178,7 +179,25 @@ export function StudyScreen({ route, navigation }: Props) {
 
   const handleStartQuiz = (type: 'pre-test' | 'post-test' | 'practice' = 'post-test') => {
     Speech.stop();
-    navigation.navigate('Assessment', { subject, gradeLevel, topic, assessmentType: type });
+    const quickCheckByCompetency: Record<string, { correct: number; total: number }> = {};
+    (studyContent?.refresherQuiz || []).forEach((rq: any, rIdx: number) => {
+      const cid = rq.competencyId;
+      if (!cid) return;
+      if (!quickCheckByCompetency[cid]) {
+        quickCheckByCompetency[cid] = { correct: 0, total: 0 };
+      }
+      quickCheckByCompetency[cid].total += 1;
+      if (refresherChecked[rIdx] && selectedRefresherOpt[rIdx] === rq.correctAnswer) {
+        quickCheckByCompetency[cid].correct += 1;
+      }
+    });
+    navigation.navigate('Assessment', {
+      subject,
+      gradeLevel,
+      topic,
+      assessmentType: type,
+      studyCheckpoints: { readCompleted: true, quickCheckByCompetency },
+    } as any);
   };
 
   const toggleSpeech = () => {
@@ -236,6 +255,12 @@ export function StudyScreen({ route, navigation }: Props) {
             <Text style={styles.fallbackText}>
               There is no reading material for this topic yet, but you are ready to jump straight into practice!
             </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: 'rgba(245,158,11,0.1)', borderWidth: 1, borderColor: 'rgba(245,158,11,0.28)', borderRadius: Radius.md, padding: Spacing.sm, marginBottom: Spacing.md }}>
+              <Clock size={16} color={Colors.warning} style={{ marginTop: 2 }} />
+              <Text style={{ fontFamily: Fonts.body, fontSize: FontSizes.xs, color: Colors.textMain, flex: 1, lineHeight: 17 }}>
+                Timed Quiz Notice: Once you start, a countdown timer (3–15 minutes) will begin. Stay focused so you don't run out of time!
+              </Text>
+            </View>
             <PrimaryButton
               label="Start Practice Quiz"
               icon={<Rocket size={16} color={Colors.white} style={{ marginRight: 6 }} />}
@@ -600,6 +625,17 @@ export function StudyScreen({ route, navigation }: Props) {
             <Text style={{ fontFamily: Fonts.bodyMedium, fontSize: FontSizes.sm, color: Colors.textMuted, textAlign: 'center', paddingHorizontal: 20, lineHeight: 20 }}>
               You completed all interactive checkpoints in the guide. Good luck on your Diagnostic challenge!
             </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: Spacing.md, marginHorizontal: Spacing.sm, backgroundColor: 'rgba(245,158,11,0.1)', borderWidth: 1, borderColor: 'rgba(245,158,11,0.28)', borderRadius: Radius.md, padding: Spacing.md }}>
+              <Clock size={16} color={Colors.warning} style={{ marginTop: 2 }} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ fontFamily: Fonts.bodyBold, fontSize: FontSizes.xs, color: Colors.warning }}>
+                  TIMED QUIZ NOTICE
+                </Text>
+                <Text style={{ fontFamily: Fonts.body, fontSize: FontSizes.xs, color: Colors.textMain, lineHeight: 17 }}>
+                  Once you tap Start Quiz, a countdown timer (3–15 minutes depending on item count) will begin. Stay focused so you don't run out of time!
+                </Text>
+              </View>
+            </View>
           </GlassCard>
         )}
 

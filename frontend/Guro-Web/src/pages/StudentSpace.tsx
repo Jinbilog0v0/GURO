@@ -3,7 +3,7 @@ import { NameInputStep } from '../components/student/NameInputStep';
 import { DashboardStep } from '../components/student/DashboardStep';
 import { QuestionStep } from '../components/student/QuestionStep';
 import { QuizResultsStep } from '../components/student/QuizResultsStep';
-import { StudyContentStep } from '../components/student/StudyContentStep';
+import { StudyContentStep, type StudyCheckpoints } from '../components/student/StudyContentStep';
 import { StudentShell, type ShellView } from '../components/student/StudentShell';
 import { ProgressView } from '../components/student/ProgressView';
 import { TopicSelectionStep } from '../components/student/TopicSelectionStep';
@@ -127,6 +127,7 @@ export const StudentSpace: React.FC<StudentSpaceProps> = ({ onExit, onLogout, cu
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [score, setScore] = useState(0);
     const [answeredHistory, setAnsweredHistory] = useState<AnsweredQuestion[]>([]);
+    const [studyCheckpoints, setStudyCheckpoints] = useState<StudyCheckpoints | undefined>(undefined);
 
     // Per-topic progress history (key: `${subject}-${grade}-${topic}`) scoped to current student account
     const [topicHistory, setTopicHistory] = useState<Record<string, TopicStat>>(() => {
@@ -879,7 +880,8 @@ export const StudentSpace: React.FC<StudentSpaceProps> = ({ onExit, onLogout, cu
     };
 
     // Called by StudyContentStep "Start Quiz" button
-    const handleStartQuiz = () => {
+    const handleStartQuiz = (checkpoints?: StudyCheckpoints) => {
+        setStudyCheckpoints(checkpoints);
         setQuizTimeRemaining(Math.min(900, Math.max(180, questions.length * 60)));
         setStep('quiz');
     };
@@ -1307,6 +1309,7 @@ export const StudentSpace: React.FC<StudentSpaceProps> = ({ onExit, onLogout, cu
                     subject={selectedSubject}
                     gradeLevel={selectedGrade}
                     topic={selectedTopic}
+                    quizTimeMinutes={Math.ceil(Math.min(900, Math.max(180, (questions.length || 5) * 60)) / 60)}
                     studyContent={(() => {
                         const rawStudy = (itemBank[selectedSubject]?.[selectedGrade.toString()]?.[selectedTopic] as any)?.studyContent;
                         if (!rawStudy) return null;
@@ -1351,6 +1354,7 @@ export const StudentSpace: React.FC<StudentSpaceProps> = ({ onExit, onLogout, cu
                     subject={selectedSubject}
                     earnedXP={score * 10 + (score === questions.length ? 50 : 0)}
                     answeredQuestions={answeredHistory}
+                    studyCheckpoints={studyCheckpoints}
                     competencies={
                         (itemBank[selectedSubject]?.[selectedGrade.toString()]?.[selectedTopic] as any)?.studyContent?.competencies ||
                         (FALLBACK_ITEM_BANK[selectedSubject]?.[selectedGrade.toString()]?.[selectedTopic] as any)?.studyContent?.competencies ||

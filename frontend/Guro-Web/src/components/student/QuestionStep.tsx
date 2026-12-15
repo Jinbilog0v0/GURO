@@ -298,6 +298,27 @@ export const QuestionStep: React.FC<QuestionStepProps> = ({
                 console.error('AudioContext failed:', e);
             }
 
+            // Spoken voice feedback when answer is checked (matching Mobile)
+            if (typeof window !== 'undefined' && window.speechSynthesis) {
+                const voiceTimer = setTimeout(() => {
+                    try {
+                        window.speechSynthesis.cancel();
+                        const successes = ['Excellent!', 'Correct!', 'Nice job!', 'You got it!'];
+                        const tries = ["Try again next time!", "Let's review this later!", "Keep going, you'll get it!"];
+                        const phrase = isCorrect
+                            ? successes[Math.floor(Math.random() * successes.length)]
+                            : tries[Math.floor(Math.random() * tries.length)];
+                        const utt = new SpeechSynthesisUtterance(phrase);
+                        utt.lang = 'en-US';
+                        utt.rate = 0.98;
+                        utt.pitch = 1.05;
+                        window.speechSynthesis.speak(utt);
+                    } catch {}
+                }, 320);
+                // Note: cleanup below clears timer if user advances immediately
+                return () => clearTimeout(voiceTimer);
+            }
+
             if (isCorrect) {
                 const colors = ['#3b82f6', '#a855f7', '#ec4899', '#eab308', '#22c55e', '#f97316', '#06b6d4'];
                 const particles = Array.from({ length: 40 }).map((_, idx) => ({

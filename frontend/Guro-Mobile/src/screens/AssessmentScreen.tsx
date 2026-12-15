@@ -194,6 +194,9 @@ export const isQuestionAnswerCorrect = (selected: string | null, q: any): boolea
 
 export function AssessmentScreen({ route, navigation }: Props) {
   const { subject, gradeLevel, topic, assessmentType = 'practice' } = route.params;
+  const studyCheckpoints = (route.params as any)?.studyCheckpoints as
+    | { readCompleted?: boolean; quickCheckByCompetency?: Record<string, { correct: number; total: number }> }
+    | undefined;
 
   // ── Store ──────────────────────────────────────────────────────────────────
   const itemBank = useAppStore((state) => state.itemBank);
@@ -1051,14 +1054,20 @@ export function AssessmentScreen({ route, navigation }: Props) {
                             color: pct >= 75 ? Colors.success : pct >= 50 ? Colors.warning : Colors.danger,
                           }}
                         >
-                          {correctCount}/{total} ({pct}%)
+                          {correctCount}/{total} ({pct}%) · {pct >= 75 ? 'Met ✓' : 'Needs Review'}
                         </Text>
                       </View>
-                      {comp.melcCode ? (
-                        <Text style={{ fontFamily: Fonts.body, fontSize: 10, color: Colors.textMuted }}>
-                          MELC: {comp.melcCode}
-                        </Text>
-                      ) : null}
+                      <Text style={{ fontFamily: Fonts.body, fontSize: 10, color: Colors.textMuted }}>
+                        {[
+                          comp.melcCode ? `MELC: ${comp.melcCode}` : null,
+                          studyCheckpoints?.readCompleted ? 'Reading: Covered ✓' : null,
+                          studyCheckpoints?.quickCheckByCompetency?.[comp.id]
+                            ? `Quick Check: ${studyCheckpoints.quickCheckByCompetency[comp.id].correct}/${studyCheckpoints.quickCheckByCompetency[comp.id].total}`
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join('  •  ')}
+                      </Text>
                     </View>
                   ))}
                 </View>

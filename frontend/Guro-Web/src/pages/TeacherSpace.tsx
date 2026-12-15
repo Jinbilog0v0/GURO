@@ -324,8 +324,11 @@ export function TeacherSpace({
     topic: string;
     studyContent: {
       introduction: string;
-      definitions: { term: string; definition: string; examples: string[] }[];
+      competencies?: { id: string; melcCode?: string; description: string; bloomLevel?: string }[];
+      prerequisites?: string[];
+      definitions: { term: string; definition: string; examples: string[]; competencyId?: string }[];
       summary: string[];
+      refresherQuiz?: any[];
     };
     questions: any[];
   } | null>(null);
@@ -427,8 +430,13 @@ export function TeacherSpace({
       topic,
       studyContent: {
         introduction: studyContent.introduction || '',
+        competencies: Array.isArray(studyContent.competencies) && studyContent.competencies.length > 0
+          ? studyContent.competencies
+          : [{ id: 'C1', melcCode: '', description: '', bloomLevel: 'Understanding' }],
+        prerequisites: Array.isArray(studyContent.prerequisites) ? studyContent.prerequisites : [],
         definitions: studyContent.definitions || [],
-        summary: studyContent.summary || []
+        summary: studyContent.summary || [],
+        refresherQuiz: studyContent.refresherQuiz || [],
       },
       questions: flatQuestions
     });
@@ -882,6 +890,103 @@ export function TeacherSpace({
           <div style={{ flex: 1, overflowY: 'auto', paddingRight: '6px', display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '20px' }}>
             {activeEditTab === 'study' ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                {/* Lesson Goals / DepEd MELCs & Prerequisites */}
+                <div style={{ backgroundColor: 'var(--bg-main)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '16px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                    <h4 style={{ margin: 0, fontSize: '14px', color: 'var(--text-main)', fontWeight: 600 }}>
+                      Lesson Goals / DepEd MELCs
+                    </h4>
+                    {(editingLesson.studyContent.competencies || []).length < 5 && (
+                      <button
+                        type="button"
+                        onClick={() => setEditingLesson(prev => {
+                          if (!prev) return null;
+                          const cur = prev.studyContent.competencies || [];
+                          return {
+                            ...prev,
+                            studyContent: {
+                              ...prev.studyContent,
+                              competencies: [...cur, { id: `C${cur.length + 1}`, melcCode: '', description: '', bloomLevel: 'Understanding' }]
+                            }
+                          };
+                        })}
+                        className="btn btn-secondary"
+                        style={{ padding: '4px 10px', fontSize: '11px' }}
+                      >
+                        + Add Goal
+                      </button>
+                    )}
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    {(editingLesson.studyContent.competencies || []).map((comp, cIdx) => (
+                      <div key={comp.id} style={{ padding: '10px', borderRadius: '10px', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-card)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <span style={{ fontSize: '11px', fontWeight: 800, padding: '2px 8px', borderRadius: '6px', backgroundColor: 'rgba(17,66,142,0.15)', color: '#1C5BC0' }}>
+                            {comp.id}
+                          </span>
+                          <input
+                            type="text"
+                            placeholder="MELC Code (e.g. M4NS-IIa-1)"
+                            value={comp.melcCode || ''}
+                            onChange={(e) => setEditingLesson(prev => {
+                              if (!prev) return null;
+                              const next = [...(prev.studyContent.competencies || [])];
+                              next[cIdx] = { ...next[cIdx], melcCode: e.target.value };
+                              return { ...prev, studyContent: { ...prev.studyContent, competencies: next } };
+                            })}
+                            style={{ flex: 1, padding: '5px 8px', fontSize: '11px' }}
+                          />
+                          <select
+                            value={comp.bloomLevel || 'Understanding'}
+                            onChange={(e) => setEditingLesson(prev => {
+                              if (!prev) return null;
+                              const next = [...(prev.studyContent.competencies || [])];
+                              next[cIdx] = { ...next[cIdx], bloomLevel: e.target.value };
+                              return { ...prev, studyContent: { ...prev.studyContent, competencies: next } };
+                            })}
+                            style={{ padding: '5px 8px', fontSize: '11px' }}
+                          >
+                            <option value="Remembering">Remembering</option>
+                            <option value="Understanding">Understanding</option>
+                            <option value="Applying">Applying</option>
+                            <option value="Analyzing">Analyzing</option>
+                            <option value="Evaluating">Evaluating</option>
+                            <option value="Creating">Creating</option>
+                          </select>
+                        </div>
+                        <input
+                          type="text"
+                          placeholder="At the end of this lesson, students are expected to..."
+                          value={comp.description}
+                          onChange={(e) => setEditingLesson(prev => {
+                            if (!prev) return null;
+                            const next = [...(prev.studyContent.competencies || [])];
+                            next[cIdx] = { ...next[cIdx], description: e.target.value };
+                            return { ...prev, studyContent: { ...prev.studyContent, competencies: next } };
+                          })}
+                          style={{ width: '100%', padding: '6px 10px', fontSize: '12px' }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="form-group" style={{ marginTop: '12px', marginBottom: 0 }}>
+                    <label style={{ fontSize: '11px' }}>Prerequisite Topics (Optional, comma-separated)</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Whole Numbers, Basic Addition"
+                      value={(editingLesson.studyContent.prerequisites || []).join(', ')}
+                      onChange={(e) => setEditingLesson(prev => {
+                        if (!prev) return null;
+                        const parsed = e.target.value.split(',').map(s => s.trim()).filter(Boolean);
+                        return { ...prev, studyContent: { ...prev.studyContent, prerequisites: parsed } };
+                      })}
+                      style={{ width: '100%', padding: '6px 10px', fontSize: '12px' }}
+                    />
+                  </div>
+                </div>
+
                 {/* Introduction */}
                 <div style={{ backgroundColor: 'var(--bg-main)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '16px' }}>
                   <h4 style={{ margin: '0 0 12px 0', fontSize: '14px', color: 'var(--text-main)', fontWeight: 600 }}>
@@ -1084,6 +1189,18 @@ export function TeacherSpace({
                             </select>
                           );
                         })()}
+                      </div>
+                      <div className="form-group" style={{ margin: 0, width: '130px' }}>
+                        <label style={{ fontSize: '10px' }}>Aligned Goal</label>
+                        <select
+                          value={q.competencyId || editingLesson?.studyContent?.competencies?.[0]?.id || 'C1'}
+                          onChange={(e) => updateQuestionField(idx, 'competencyId', e.target.value)}
+                          style={{ padding: '6px 10px', fontSize: '12px', marginTop: '4px' }}
+                        >
+                          {(editingLesson?.studyContent?.competencies || [{ id: 'C1' }]).map((c) => (
+                            <option key={c.id} value={c.id}>{c.id}</option>
+                          ))}
+                        </select>
                       </div>
                       <div className="form-group" style={{ margin: 0, width: '180px' }}>
                         <label style={{ fontSize: '10px' }}>Format / Type</label>

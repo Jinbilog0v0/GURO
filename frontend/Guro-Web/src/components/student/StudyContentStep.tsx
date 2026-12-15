@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, BookOpen, Calculator, ChevronRight, Lightbulb, ListChecks, AlignLeft, Volume2, Square, Sparkles, CheckCircle2, ChevronLeft, HelpCircle, XCircle, Target } from 'lucide-react';
+import { ArrowLeft, BookOpen, Calculator, ChevronRight, Lightbulb, ListChecks, AlignLeft, Volume2, Square, Sparkles, CheckCircle2, ChevronLeft, HelpCircle, XCircle, Target, Clock } from 'lucide-react';
 
 interface LearningCompetency {
     id: string;
@@ -34,12 +34,18 @@ interface StudyContent {
     imageUrl?: string;
 }
 
+export interface StudyCheckpoints {
+    readCompleted: boolean;
+    quickCheckByCompetency: Record<string, { correct: number; total: number }>;
+}
+
 interface StudyContentStepProps {
     subject: 'Mathematics' | 'English';
     gradeLevel: number;
     topic: string;
     studyContent: StudyContent | null;
-    onStartQuiz: () => void;
+    quizTimeMinutes?: number;
+    onStartQuiz: (checkpoints?: StudyCheckpoints) => void;
     onBack: () => void;
     avatarEmoji?: string;
     outfitEmoji?: string;
@@ -58,6 +64,7 @@ export const StudyContentStep: React.FC<StudyContentStepProps> = ({
     gradeLevel,
     topic,
     studyContent,
+    quizTimeMinutes = 5,
     onStartQuiz,
     onBack,
     avatarEmoji = '🦉',
@@ -199,8 +206,14 @@ export const StudyContentStep: React.FC<StudyContentStepProps> = ({
                     <p className="text-[var(--text-muted)] text-sm">
                         No study material exists for this topic yet. Go straight to the quiz to test your skills!
                     </p>
+                    <div className="w-full rounded-2xl p-3.5 bg-amber-500/10 border border-amber-500/25 flex items-start gap-2.5 text-left">
+                        <Clock className="size-4 text-amber-500 shrink-0 mt-0.5" />
+                        <p className="text-xs text-[var(--text-main)] leading-relaxed">
+                            <strong>Timed Quiz Notice:</strong> Once you start, a countdown timer of <strong>{quizTimeMinutes} minutes</strong> will begin. Stay focused so you don&apos;t run out of time!
+                        </p>
+                    </div>
                     <button
-                        onClick={onStartQuiz}
+                        onClick={() => onStartQuiz()}
                         className="btn btn-primary w-full py-3 mt-2 flex items-center justify-center gap-2 cursor-pointer font-bold"
                     >
                         Start Quiz <ChevronRight className="size-4" />
@@ -537,6 +550,17 @@ export const StudyContentStep: React.FC<StudyContentStepProps> = ({
                                         You completed all interactive checkpoints in the guide. Good luck on your Diagnostic challenge!
                                     </p>
                                 </div>
+                                <div className="w-full max-w-md rounded-2xl p-4 bg-amber-500/10 border border-amber-500/25 flex items-start gap-3 text-left">
+                                    <Clock className="size-5 text-amber-500 shrink-0 mt-0.5" />
+                                    <div className="flex flex-col gap-0.5">
+                                        <span className="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                                            Timed Quiz Notice ({quizTimeMinutes} Minutes)
+                                        </span>
+                                        <p className="text-xs text-[var(--text-main)] leading-relaxed">
+                                            Once you click <strong>Start Quiz</strong>, a countdown timer of <strong>{quizTimeMinutes} minutes</strong> will begin. Stay focused so you don&apos;t run out of time!
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
                         )}
                     </div>
@@ -561,7 +585,21 @@ export const StudyContentStep: React.FC<StudyContentStepProps> = ({
                         {currentSlide.type === 'completed' ? (
                             <button
                                 type="button"
-                                onClick={onStartQuiz}
+                                onClick={() => {
+                                    const quickCheckByCompetency: Record<string, { correct: number; total: number }> = {};
+                                    (studyContent?.refresherQuiz || []).forEach((rq, rIdx) => {
+                                        const cid = rq.competencyId;
+                                        if (!cid) return;
+                                        if (!quickCheckByCompetency[cid]) {
+                                            quickCheckByCompetency[cid] = { correct: 0, total: 0 };
+                                        }
+                                        quickCheckByCompetency[cid].total += 1;
+                                        if (refresherChecked[rIdx] && selectedRefresherOpt[rIdx] === rq.correctAnswer) {
+                                            quickCheckByCompetency[cid].correct += 1;
+                                        }
+                                    });
+                                    onStartQuiz({ readCompleted: true, quickCheckByCompetency });
+                                }}
                                 className="px-6 py-3 text-sm font-extrabold text-white bg-gradient-to-r from-emerald-500 to-[#11428E] hover:opacity-90 rounded-xl shadow-md transition-all flex items-center gap-1.5 active:scale-[0.98] cursor-pointer"
                             >
                                 Start Quiz
