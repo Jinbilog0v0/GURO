@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, UserPlus, FileSpreadsheet, Check, Copy, AlertCircle, Sparkles, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '../../utils/api';
 import { toast } from '../../utils/toast';
@@ -99,8 +100,10 @@ ${lines.join('\n')}`;
     setError('');
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
       <div 
         className="relative w-full max-w-2xl max-h-[90vh] flex flex-col bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-2xl overflow-hidden transition-all"
         role="dialog"
@@ -262,6 +265,7 @@ ${lines.join('\n')}`;
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

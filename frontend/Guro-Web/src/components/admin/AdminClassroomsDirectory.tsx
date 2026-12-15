@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { apiFetch } from '../../utils/api';
 import { School, Search, Lock, Unlock, Users, Trash2, Edit3, Calculator, BookOpen, RefreshCw, X, Calendar, FileSpreadsheet } from 'lucide-react';
 import { AdminBatchEnrollModal } from './AdminBatchEnrollModal';
@@ -290,9 +291,9 @@ export function AdminClassroomsDirectory() {
       </div>
 
       {/* ── Reassign Modal ── */}
-      {reassigningClassroom && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-3xl p-6 max-w-sm w-full shadow-2xl flex flex-col gap-4">
+      {reassigningClassroom && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setReassigningClassroom(null)}>
+          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-3xl p-6 max-w-sm w-full shadow-2xl flex flex-col gap-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-[#11428E] dark:text-blue-400">
                 <Edit3 size={18} />
@@ -333,7 +334,8 @@ export function AdminClassroomsDirectory() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ── Delete Confirmation Modal ── */}

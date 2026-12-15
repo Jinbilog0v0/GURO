@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { apiFetch } from '../../utils/api';
 import { 
   ShieldCheck, 
@@ -44,11 +45,57 @@ export function AdminTeacherVerifications() {
   // Document Viewer Modal
   const [viewingDocUser, setViewingDocUser] = useState<TeacherVerificationRecord | null>(null);
 
-  // Reject Confirmation Modal
+  // Reject & Revoke Confirmation Modals
   const [rejectingUser, setRejectingUser] = useState<TeacherVerificationRecord | null>(null);
   const [rejectionReason, setRejectionReason] = useState('');
+  const [revokingUser, setRevokingUser] = useState<TeacherVerificationRecord | null>(null);
+  const [revokeChallenge, setRevokeChallenge] = useState('');
+  const [revokeTyped, setRevokeTyped] = useState('');
+  const [revokeReason, setRevokeReason] = useState('');
   const [deletingUser, setDeletingUser] = useState<TeacherVerificationRecord | null>(null);
   const [submittingReview, setSubmittingReview] = useState(false);
+
+  const openRevokeModal = (user: TeacherVerificationRecord) => {
+    const words = ['REVOKE', 'ACCESS', 'CONFIRM', 'REMOVE'];
+    const word = words[Math.floor(Math.random() * words.length)];
+    const digits = Math.floor(1000 + Math.random() * 9000);
+    setRevokeChallenge(`${word}-${digits}`);
+    setRevokeTyped('');
+    setRevokeReason('');
+    setRevokingUser(user);
+  };
+
+  const handleRevokeSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!revokingUser) return;
+    if (revokeTyped.trim().toUpperCase() !== revokeChallenge) return;
+    setSubmittingReview(true);
+    try {
+      const res = await apiFetch(`/api/admin/teacher-verifications/${revokingUser.id}/review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'reject',
+          reason: revokeReason.trim() || 'Verification access revoked by administrator.',
+        }),
+      });
+      if (res.ok) {
+        toast.success(`Access revoked for ${revokingUser.name}.`);
+        if (viewingDocUser?.id === revokingUser.id) setViewingDocUser(null);
+        setRevokingUser(null);
+        setRevokeTyped('');
+        setRevokeReason('');
+        fetchVerifications();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        toast.error(err.error || 'Failed to revoke access.');
+      }
+    } catch {
+      toast.error('Error revoking teacher access.');
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
 
   const fetchVerifications = async () => {
     setLoading(true);
@@ -429,7 +476,7 @@ export function AdminTeacherVerifications() {
                             <button
                               type="button"
                               disabled={submittingReview}
-                              onClick={() => { setRejectingUser(t); setRejectionReason(''); }}
+                              onClick={() => openRevokeModal(t)}
                               className="px-2.5 py-1 rounded-lg border border-[var(--border-color)] text-[var(--text-muted)] hover:text-rose-600 hover:border-rose-600/30 text-[11px] font-semibold transition-all cursor-pointer"
                               title="Revoke verification status"
                             >
@@ -471,9 +518,9 @@ export function AdminTeacherVerifications() {
       </div>
 
       {/* Document Preview Modal */}
-      {viewingDocUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="glass-panel bg-[var(--bg-card)] border border-[var(--border-color)] rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      {viewingDocUser && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs" onClick={() => setViewingDocUser(null)}>
+          <div className="glass-panel bg-[var(--bg-card)] border border-[var(--border-color)] rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
             {/* Modal Header */}
             <div className="p-5 border-b border-[var(--border-color)] flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -534,36 +581,65 @@ export function AdminTeacherVerifications() {
                 <span className="font-bold capitalize text-[var(--text-main)]">{viewingDocUser.verificationStatus}</span>
               </div>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const u = viewingDocUser;
-                    setViewingDocUser(null);
-                    setRejectingUser(u);
-                  }}
-                  className="px-4 py-2 rounded-xl bg-rose-600/10 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-600/20 font-bold text-xs cursor-pointer transition-all"
-                >
-                  Reject with Reason
-                </button>
-                <button
-                  type="button"
-                  disabled={submittingReview}
-                  onClick={() => handleApprove(viewingDocUser)}
-                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer shadow-md transition-all flex items-center gap-1.5"
-                >
-                  <CheckCircle2 size={15} />
-                  <span>Approve Application</span>
-                </button>
+                {viewingDocUser.verificationStatus === 'approved' ? (
+                  <button
+                    type="button"
+                    disabled={submittingReview}
+                    onClick={() => {
+                      const u = viewingDocUser;
+                      setViewingDocUser(null);
+                      openRevokeModal(u);
+                    }}
+                    className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer shadow-md transition-all flex items-center gap-1.5"
+                  >
+                    <XCircle size={15} />
+                    <span>Revoke Access</span>
+                  </button>
+                ) : viewingDocUser.verificationStatus === 'rejected' ? (
+                  <button
+                    type="button"
+                    disabled={submittingReview}
+                    onClick={() => handleApprove(viewingDocUser)}
+                    className="px-5 py-2 rounded-xl bg-[#11428E] hover:bg-[#11428E]/90 text-white font-bold text-xs cursor-pointer shadow-md transition-all flex items-center gap-1.5"
+                  >
+                    <CheckCircle2 size={15} />
+                    <span>Re-Approve</span>
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const u = viewingDocUser;
+                        setViewingDocUser(null);
+                        setRejectingUser(u);
+                      }}
+                      className="px-4 py-2 rounded-xl bg-rose-600/10 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-600/20 font-bold text-xs cursor-pointer transition-all"
+                    >
+                      Reject with Reason
+                    </button>
+                    <button
+                      type="button"
+                      disabled={submittingReview}
+                      onClick={() => handleApprove(viewingDocUser)}
+                      className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer shadow-md transition-all flex items-center gap-1.5"
+                    >
+                      <CheckCircle2 size={15} />
+                      <span>Approve Application</span>
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Rejection Reason Modal */}
-      {rejectingUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="glass-panel bg-[var(--bg-card)] border border-[var(--border-color)] rounded-3xl max-w-md w-full p-6 shadow-2xl flex flex-col gap-4">
+      {rejectingUser && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs" onClick={() => setRejectingUser(null)}>
+          <div className="glass-panel bg-[var(--bg-card)] border border-[var(--border-color)] rounded-3xl max-w-md w-full p-6 shadow-2xl flex flex-col gap-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
               <div className="flex items-center gap-2.5 text-rose-600 font-extrabold text-sm">
                 <XCircle size={18} />
@@ -613,7 +689,82 @@ export function AdminTeacherVerifications() {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Revoke Access Verification Modal (Random Text Confirmation) */}
+      {revokingUser && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs" onClick={() => setRevokingUser(null)}>
+          <div className="glass-panel bg-[var(--bg-card)] border border-[var(--border-color)] rounded-3xl max-w-md w-full p-6 shadow-2xl flex flex-col gap-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
+              <div className="flex items-center gap-2.5 text-rose-600 font-extrabold text-sm">
+                <XCircle size={18} />
+                <span>Revoke Teacher Access</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRevokingUser(null)}
+                className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <p className="text-xs text-[var(--text-muted)] m-0 leading-relaxed">
+              You are about to revoke verification access for <strong className="text-[var(--text-main)]">{revokingUser.name}</strong> ({revokingUser.email}). To confirm, type the verification code below exactly as shown:
+            </p>
+
+            <div className="px-4 py-3 rounded-2xl bg-[var(--bg-main)] border border-dashed border-rose-500/35 text-center select-all">
+              <span className="font-mono text-lg font-black tracking-widest text-rose-500">
+                {revokeChallenge}
+              </span>
+            </div>
+
+            <form onSubmit={handleRevokeSubmit} className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-bold text-[var(--text-muted)]">Verification Code</label>
+                <input
+                  type="text"
+                  placeholder={`Type ${revokeChallenge} to confirm`}
+                  value={revokeTyped}
+                  onChange={(e) => setRevokeTyped(e.target.value)}
+                  className="w-full p-3 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl text-xs font-bold text-[var(--text-main)] uppercase tracking-wider focus:outline-none focus:border-rose-500"
+                  required
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-bold text-[var(--text-muted)]">Revocation Reason (Optional)</label>
+                <textarea
+                  rows={2}
+                  placeholder="e.g. Credential expired or administrative review required."
+                  value={revokeReason}
+                  onChange={(e) => setRevokeReason(e.target.value)}
+                  className="w-full p-3 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl text-xs text-[var(--text-main)] focus:outline-none focus:border-rose-500 resize-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setRevokingUser(null)}
+                  className="btn btn-secondary text-xs px-4 py-2 font-bold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingReview || revokeTyped.trim().toUpperCase() !== revokeChallenge}
+                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs cursor-pointer shadow-md transition-all"
+                >
+                  {submittingReview ? 'Revoking…' : 'Confirm Revoke Access'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>,
+        document.body
       )}
 
       {/* Confirm Delete Application Modal */}
