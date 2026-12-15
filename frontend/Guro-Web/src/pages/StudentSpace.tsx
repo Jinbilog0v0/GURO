@@ -724,14 +724,21 @@ export const StudentSpace: React.FC<StudentSpaceProps> = ({ onExit, onLogout, cu
         };
     }, [fetchItemBank, loadTopicHistory, flushSyncQueue]);
 
-    // Helper to get available topics for a subject & grade level
+    // Helper to get available topics for a subject & grade level (sorted chronologically by orderIndex)
     const getTopicsForCurrentSelection = (subject: 'Mathematics' | 'English'): string[] => {
         const gradeStr = selectedGrade.toString();
         const subjectNode = itemBank[subject] || FALLBACK_ITEM_BANK[subject];
         if (!subjectNode) return [];
         const gradeNode = subjectNode[gradeStr];
         if (!gradeNode) return [];
-        return Object.keys(gradeNode);
+        return Object.keys(gradeNode)
+            .filter((k) => k !== 'studyContent')
+            .sort((a, b) => {
+                const aOrder = gradeNode[a]?.studyContent?.orderIndex !== undefined ? Number(gradeNode[a].studyContent.orderIndex) : 999;
+                const bOrder = gradeNode[b]?.studyContent?.orderIndex !== undefined ? Number(gradeNode[b].studyContent.orderIndex) : 999;
+                if (aOrder !== bOrder) return aOrder - bOrder;
+                return a.localeCompare(b);
+            });
     };
 
     const handleSelectSubject = (subject: string) => {

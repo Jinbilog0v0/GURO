@@ -165,7 +165,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                         <Trophy className="size-8 text-amber-300 fill-amber-300" />
                     </div>
                     <div>
-                        <h1 className="text-xl md:text-2xl font-black">My Learning Quest Room</h1>
+                        <h1 className="text-xl md:text-2xl font-black text-white">My Learning Quest Room</h1>
                         <p className="text-xs font-bold text-blue-50/90 mt-0.5">Check out your levels, streak calendar, and earned trophies!</p>
                     </div>
                 </div>

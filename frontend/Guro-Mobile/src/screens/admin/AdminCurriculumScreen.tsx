@@ -325,20 +325,40 @@ export function AdminCurriculumScreen({ navigation }: any) {
                     </View>
                   </TouchableOpacity>
 
-                  {/* Expanded Questions */}
+                  {/* Expanded Competencies & Questions */}
                   {isExpanded && (
                     <View style={styles.topicQuestionsContainer}>
+                      {Array.isArray(topicNode?.studyContent?.competencies) &&
+                        topicNode.studyContent.competencies.length > 0 && (
+                          <View style={[styles.questionItem, { backgroundColor: 'rgba(17,66,142,0.04)' }]}>
+                            <Text style={[styles.difficultyText, { color: Colors.accentPrimary, marginBottom: 4 }]}>
+                              DEPED MELC COMPETENCIES
+                            </Text>
+                            {topicNode.studyContent.competencies.map((c: any) => (
+                              <Text key={c.id} style={{ fontFamily: Fonts.body, fontSize: 11, color: Colors.textMain, marginBottom: 3 }}>
+                                [{c.id}] {c.description}{c.melcCode ? ` (${c.melcCode})` : ''}
+                              </Text>
+                            ))}
+                          </View>
+                        )}
                       {questions.length === 0 ? (
                         <Text style={styles.noQuestionsText}>
                           No individual assessment items loaded.
                         </Text>
                       ) : (
-                        questions.map((q, idx) => (
+                        questions.map((q: any, idx) => (
                           <View key={q.id || idx} style={styles.questionItem}>
                             <View style={styles.questionItemHeader}>
                               <Text style={styles.questionNumber}>#{idx + 1}</Text>
-                              <View style={styles.difficultyBadge}>
-                                <Text style={styles.difficultyText}>{q.difficulty}</Text>
+                              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                                {q.competencyId && (
+                                  <View style={[styles.difficultyBadge, { backgroundColor: 'rgba(17,66,142,0.1)' }]}>
+                                    <Text style={[styles.difficultyText, { color: Colors.accentPrimary }]}>{q.competencyId}</Text>
+                                  </View>
+                                )}
+                                <View style={styles.difficultyBadge}>
+                                  <Text style={styles.difficultyText}>{q.difficulty}</Text>
+                                </View>
                               </View>
                             </View>
 
