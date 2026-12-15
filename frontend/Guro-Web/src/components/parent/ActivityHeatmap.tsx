@@ -43,16 +43,16 @@ export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({ logs }) => {
   };
 
   const getHeatmapColor = (count: number) => {
-    if (count === 0) return 'rgba(255, 255, 255, 0.03)';
-    if (count === 1) return 'rgba(139, 92, 246, 0.2)'; // Light violet
-    if (count === 2) return 'rgba(139, 92, 246, 0.5)'; // Medium violet
-    return 'rgba(139, 92, 246, 0.9)'; // Intense violet
+    if (count === 0) return 'rgba(148, 163, 184, 0.14)';
+    if (count === 1) return 'rgba(59, 130, 246, 0.35)'; // Light blue
+    if (count === 2) return 'rgba(37, 99, 235, 0.65)';  // Medium blue
+    return 'rgba(17, 66, 142, 0.95)'; // Deep DepEd blue
   };
 
   return (
     <div className="glass-panel p-6 flex flex-col gap-3 w-full">
       <div className="flex items-center gap-2">
-        <Calendar size={18} className="text-[#8B5CF6]" />
+        <Calendar size={18} className="text-[var(--accent-primary-text)]" />
         <h3 className="text-[15px] font-bold text-[var(--text-main)]">Practice Consistency Tracker</h3>
       </div>
       <p className="text-xs text-[var(--text-muted)] mb-2">Daily activity calendar (past 4 weeks) tracking synced study quests.</p>

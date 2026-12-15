@@ -204,7 +204,7 @@ export function AdminOverview({ onNavigateTab }: AdminOverviewProps) {
         <div className="lg:col-span-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[20px] p-6 shadow-sm flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Server className="size-5 text-[#11428E]" />
+              <Server className="size-5 text-[var(--accent-primary-text)]" />
               <h3 className="font-extrabold text-base text-[var(--text-main)]">Infrastructure Health</h3>
             </div>
             <span className="text-[11px] font-mono text-[var(--text-muted)]">

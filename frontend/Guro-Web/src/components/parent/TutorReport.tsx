@@ -213,7 +213,7 @@ export const TutorReport: React.FC<TutorReportProps> = ({ logs }) => {
             <span className="flex items-center gap-3 font-semibold">
               <span className="text-emerald-500">Easy: {getDiffPct('Easy') !== null ? `${getDiffPct('Easy')}%` : 'N/A'}</span>
               <span className="text-amber-500">Avg: {getDiffPct('Average') !== null ? `${getDiffPct('Average')}%` : 'N/A'}</span>
-              <span className="text-pink-500">Hard: {getDiffPct('Difficult') !== null ? `${getDiffPct('Difficult')}%` : 'N/A'}</span>
+              <span className="text-[var(--accent-primary-text)]">Hard: {getDiffPct('Difficult') !== null ? `${getDiffPct('Difficult')}%` : 'N/A'}</span>
             </span>
           </div>
         </div>
@@ -282,10 +282,10 @@ export const TutorReport: React.FC<TutorReportProps> = ({ logs }) => {
       </div>
 
       {/* Home Action Plan Banner */}
-      <div className="flex items-start gap-3 p-3.5 bg-pink-500/5 border border-pink-500/15 rounded-xl">
-        <MessageCircle size={16} className="text-[#EC4899] shrink-0 mt-0.5" />
+      <div className="flex items-start gap-3 p-3.5 bg-blue-500/5 border border-blue-500/15 rounded-xl">
+        <MessageCircle size={16} className="text-[var(--accent-primary-text)] shrink-0 mt-0.5" />
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs font-bold text-pink-600 dark:text-pink-400">Home Study Recommendation for Parents</span>
+          <span className="text-xs font-bold text-[var(--accent-primary-text)]">Home Study Recommendation for Parents</span>
           <p className="text-xs text-[var(--text-main)] leading-relaxed m-0 font-medium">{tips}</p>
         </div>
       </div>

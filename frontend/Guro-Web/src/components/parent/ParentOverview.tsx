@@ -42,7 +42,7 @@ export const ParentOverview: React.FC<ParentOverviewProps> = ({ logs, studentNam
       {/* Overview Header Banner */}
       <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="size-11 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center text-white shadow-xs shrink-0">
+          <div className="size-11 rounded-xl bg-gradient-to-br from-[#11428E] to-[#1C5BC0] flex items-center justify-center text-white shadow-xs shrink-0">
             <Sparkles size={22} />
           </div>
           <div>

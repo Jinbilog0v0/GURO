@@ -1303,8 +1303,8 @@ export function ParentDashboard({ navigation }: Props) {
                 }}
                 accessibilityLabel="Link Existing Child"
               >
-                <Plus size={12} color="#ec4899" />
-                <Text style={{ fontFamily: Fonts.bodyBold, fontSize: 11, color: '#ec4899' }}>Link Child</Text>
+                <Plus size={12} color={Colors.accentPrimary} />
+                <Text style={{ fontFamily: Fonts.bodyBold, fontSize: 11, color: Colors.accentPrimary }}>Link Child</Text>
               </TouchableOpacity>
             </View>
 
@@ -3309,7 +3309,7 @@ export function ParentDashboard({ navigation }: Props) {
           <GlassCard style={{ width: '100%', maxWidth: 400, padding: Spacing.lg }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.sm }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <LinkIcon size={18} color="#ec4899" />
+                <LinkIcon size={18} color={Colors.accentPrimary} />
                 <Text style={{ fontFamily: Fonts.display, fontSize: FontSizes.lg, color: Colors.textMain }}>Link Existing Child</Text>
               </View>
               <TouchableOpacity onPress={() => setShowClaimModal(false)} style={{ padding: 4 }}>

@@ -111,7 +111,7 @@ export const ParentStudentRegistration: React.FC<ParentStudentRegistrationProps>
       {/* Header Info */}
       <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-5 flex items-center justify-between gap-4 shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="size-11 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center text-white shadow-xs shrink-0">
+          <div className="size-11 rounded-xl bg-gradient-to-br from-[#11428E] to-[#1C5BC0] flex items-center justify-center text-white shadow-xs shrink-0">
             <UserPlus size={22} />
           </div>
           <div>
@@ -125,7 +125,7 @@ export const ParentStudentRegistration: React.FC<ParentStudentRegistrationProps>
         </div>
 
         <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-color)] text-xs font-semibold text-[var(--text-main)]">
-          <ShieldCheck size={14} className="text-pink-500" />
+          <ShieldCheck size={14} className="text-[var(--accent-primary-text)]" />
           <span>Official DepEd Credentials</span>
         </div>
       </div>
@@ -134,7 +134,7 @@ export const ParentStudentRegistration: React.FC<ParentStudentRegistrationProps>
         {/* Registration Form */}
         <div className="lg:col-span-7 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-6 shadow-xs flex flex-col gap-4">
           <h4 className="text-sm font-bold text-[var(--text-main)] flex items-center gap-2 m-0 border-b border-[var(--border-color)] pb-3">
-            <UserPlus size={16} className="text-pink-500" />
+            <UserPlus size={16} className="text-[var(--accent-primary-text)]" />
             <span>Register New Student Account</span>
           </h4>
 

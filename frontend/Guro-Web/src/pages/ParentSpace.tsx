@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { apiFetch } from '../utils/api';
 import { toast } from '../utils/toast';
 import { AlertCircle, Trash2, User, Users, BarChart3, Inbox, Plus, Link, CheckCircle2, RefreshCw, X, ShieldCheck } from 'lucide-react';
@@ -45,7 +46,8 @@ export function ParentSpace({
   const [currentTime, setCurrentTime] = useState(() => Date.now());
 
   // Claim/Link modal state
-  const [showClaimModal, setShowClaimModal] = useState(false);
+  const [showClaimModal, setShowClaimModal] = useState(false);
+  const [showManualSearch, setShowManualSearch] = useState(false);
   const [claimStudentId, setClaimStudentId] = useState('');
   const [claimAccessCode, setClaimAccessCode] = useState('');
   const [claiming, setClaiming] = useState(false);
@@ -288,7 +290,7 @@ export function ParentSpace({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-[var(--text-main)] flex items-center gap-2 m-0">
-            <User className="size-6 text-pink-500" />
+            <User className="size-6 text-[var(--accent-primary-text)]" />
             <span>Parent Progress Explorer</span>
           </h2>
           <p className="text-xs text-[var(--text-muted)] mt-1">
@@ -301,7 +303,7 @@ export function ParentSpace({
           <button
             type="button"
             onClick={() => setActiveSubTab?.('create-student')}
-            className="px-3.5 py-2 rounded-xl bg-pink-500/10 border border-pink-500/25 text-pink-500 hover:bg-pink-500 hover:text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="px-3.5 py-2 rounded-xl bg-[#A01322]/10 border border-[#A01322]/30 text-[#A01322] dark:text-rose-400 hover:bg-[#A01322] hover:text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <Plus size={14} />
             <span>Register New Child</span>
@@ -309,7 +311,7 @@ export function ParentSpace({
           <button
             type="button"
             onClick={() => setShowClaimModal(true)}
-            className="px-3 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-pink-500/30 text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="px-3 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-[#11428E]/40 text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
             title="Link existing student with one-time verification"
           >
             <Link size={13} />
@@ -322,13 +324,22 @@ export function ParentSpace({
       <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-4 sm:p-5 flex flex-col gap-4 shadow-xs">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-main)]">
-            <Users size={16} className="text-pink-500" />
+            <Users size={16} className="text-[var(--accent-primary-text)]" />
             <span>My Registered Children</span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-pink-500/10 text-pink-500 border border-pink-500/20">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#11428E]/10 text-[var(--accent-primary-text)] border border-[#11428E]/20">
               {linkedChildren.length} Linked
             </span>
           </div>
 
+          {linkedChildren.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowManualSearch((prev) => !prev)}
+              className="text-xs font-bold text-[var(--accent-primary-text)] hover:underline cursor-pointer"
+            >
+              {showManualSearch ? 'Hide Search' : 'Manual Code Search'}
+            </button>
+          )}
           {loadingChildren && (
             <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
               <RefreshCw size={12} className="animate-spin" />
@@ -349,12 +360,12 @@ export function ParentSpace({
                   onClick={() => loadChildProgress(child.studentId, child.accessCode)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2.5 ${
                     isSelected
-                      ? 'bg-pink-500 text-white shadow-md scale-[1.02]'
-                      : 'bg-[var(--bg-main)] text-[var(--text-main)] border border-[var(--border-color)] hover:border-pink-500/40'
+                      ? 'bg-[#11428E] text-white shadow-md scale-[1.02]'
+                      : 'bg-[var(--bg-main)] text-[var(--text-main)] border border-[var(--border-color)] hover:border-[#11428E]/40'
                   }`}
                 >
                   <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${
-                    isSelected ? 'bg-white/20 text-white font-bold' : 'bg-pink-500/10 text-pink-500'
+                    isSelected ? 'bg-white/20 text-white font-bold' : 'bg-[#11428E]/10 text-[var(--accent-primary-text)]'
                   }`}>
                     {child.name.charAt(0)}
                   </div>
@@ -413,11 +424,11 @@ export function ParentSpace({
         )}
 
         {/* Fallback Legacy Form (Hidden if child selected, expandable for direct search) */}
-        {(!linkedChildren.length || !studentIdInput) && (
+        {(!linkedChildren.length || !studentIdInput || showManualSearch) && (
           <form onSubmit={handleSearch} className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 w-full pt-2 border-t border-[var(--border-color)]">
             <div className="flex-1 min-w-[200px] w-full flex flex-col gap-1.5">
               <label className="text-xs font-bold text-[var(--text-muted)] flex items-center gap-1.5">
-                <User size={13} className="text-pink-500" />
+                <User size={13} className="text-[var(--accent-primary-text)]" />
                 <span>Child's Name (Last Name, First Name) or Student ID</span>
               </label>
               <input
@@ -425,7 +436,7 @@ export function ParentSpace({
                 placeholder="e.g. Cruz, Juan or Student ID"
                 value={studentIdInput}
                 onChange={(e) => setStudentIdInput(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl text-xs text-[var(--text-main)] focus:outline-none focus:border-pink-500 transition-colors"
+                className="w-full px-3.5 py-2.5 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl text-xs text-[var(--text-main)] focus:outline-none focus:border-[#11428E] transition-colors"
                 required
               />
             </div>
@@ -440,7 +451,7 @@ export function ParentSpace({
                 value={accessCodeInput}
                 onChange={(e) => setAccessCodeInput(e.target.value)}
                 maxLength={6}
-                className="w-full px-3.5 py-2.5 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl text-xs text-[var(--text-main)] focus:outline-none focus:border-pink-500 font-mono tracking-wider transition-colors"
+                className="w-full px-3.5 py-2.5 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl text-xs text-[var(--text-main)] focus:outline-none focus:border-[#11428E] font-mono tracking-wider transition-colors"
               />
             </div>
 
@@ -474,12 +485,12 @@ export function ParentSpace({
       </div>
 
       {/* ── Claim / Link Child Modal ── */}
-      {showClaimModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl max-w-md w-full p-6 shadow-2xl flex flex-col gap-4">
+      {showClaimModal && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4" onClick={() => setShowClaimModal(false)}>
+          <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl max-w-md w-full p-6 shadow-2xl flex flex-col gap-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-base font-bold text-[var(--text-main)]">
-                <Link size={18} className="text-pink-500" />
+                <Link size={18} className="text-[var(--accent-primary-text)]" />
                 <span>Link Existing Student Account</span>
               </div>
               <button
@@ -503,7 +514,7 @@ export function ParentSpace({
                   placeholder="e.g. CRUZ-JUAN or Juan Cruz"
                   value={claimStudentId}
                   onChange={(e) => setClaimStudentId(e.target.value)}
-                  className="w-full px-3 py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl text-xs text-[var(--text-main)] focus:outline-none focus:border-pink-500 font-mono"
+                  className="w-full px-3 py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl text-xs text-[var(--text-main)] focus:outline-none focus:border-[#11428E] font-mono"
                   required
                 />
               </div>
@@ -516,7 +527,7 @@ export function ParentSpace({
                   maxLength={6}
                   value={claimAccessCode}
                   onChange={(e) => setClaimAccessCode(e.target.value)}
-                  className="w-full px-3 py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl text-xs text-[var(--text-main)] focus:outline-none focus:border-pink-500 font-mono tracking-wider"
+                  className="w-full px-3 py-2 bg-[var(--bg-main)] border border-[var(--border-color)] rounded-xl text-xs text-[var(--text-main)] focus:outline-none focus:border-[#11428E] font-mono tracking-wider"
                   required
                 />
               </div>
@@ -548,8 +559,8 @@ export function ParentSpace({
             </form>
           </div>
         </div>
-      )}
-
+      , document.body)}
+
       {/* Main Content Area */}
       {loading ? (
         <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-16 text-center flex flex-col items-center justify-center gap-3 shadow-xs">
@@ -590,7 +601,7 @@ export function ParentSpace({
       ) : (
         /* Prompt to select a child */
         <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-16 text-center flex flex-col items-center justify-center gap-3 shadow-xs">
-          <BarChart3 className="size-12 text-pink-500 opacity-60" />
+          <BarChart3 className="size-12 text-[var(--accent-primary-text)] opacity-60" />
           <h4 className="text-base font-bold text-[var(--text-main)] m-0">
             Select a child above to view reports
           </h4>

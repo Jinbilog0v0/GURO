@@ -14,6 +14,7 @@ interface ItemBankStructure {
 
 interface QuestionItem {
   id?: string;
+  competencyId?: string;
   questionText?: string;
   options?: string[];
   correctAnswer?: string;
@@ -256,7 +257,7 @@ export function AdminCurriculumManager() {
                             className="p-3.5 flex items-center justify-between cursor-pointer hover:bg-[var(--bg-main)]/60 transition-colors"
                           >
                             <div className="flex items-center gap-2.5">
-                              <FolderOpen size={16} className="text-[#11428E]" />
+                              <FolderOpen size={16} className="text-[var(--accent-primary-text)]" />
                               <span className="font-extrabold text-xs text-[var(--text-main)]">{topicName}</span>
                               <span className="text-[10px] font-bold text-[var(--text-muted)] bg-[var(--bg-main)] border border-[var(--border-color)] px-2 py-0.5 rounded-full">
                                 {questions.length} questions
@@ -269,15 +270,41 @@ export function AdminCurriculumManager() {
 
                           {isExpanded && (
                             <div className="p-4 border-t border-[var(--border-color)] bg-[var(--bg-main)]/30 flex flex-col gap-3">
+                              {Array.isArray(itemBankData[subject][gradeKey][topicName]?.studyContent?.competencies) &&
+                                itemBankData[subject][gradeKey][topicName].studyContent.competencies.length > 0 && (
+                                  <div className="p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] flex flex-col gap-1.5 text-xs">
+                                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--accent-primary-text)]">
+                                      DepEd MELC Competencies
+                                    </span>
+                                    {itemBankData[subject][gradeKey][topicName].studyContent.competencies.map((c: any) => (
+                                      <div key={c.id} className="flex items-start gap-2 text-[11px] text-[var(--text-main)]">
+                                        <span className="shrink-0 px-1.5 py-0.5 rounded bg-[#11428E]/15 text-[var(--accent-primary-text)] font-extrabold text-[10px]">
+                                          {c.id}
+                                        </span>
+                                        <span className="flex-1">{c.description}</span>
+                                        {c.melcCode && (
+                                          <span className="text-[10px] text-[var(--text-muted)] font-mono">{c.melcCode}</span>
+                                        )}
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
                               {questions.map((q, qIdx) => (
                                 <div key={q.id || qIdx} className="p-3 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg flex flex-col gap-1.5 text-xs">
-                                  <div className="flex items-center justify-between">
+                                  <div className="flex items-center justify-between gap-2">
                                     <span className="font-bold text-[var(--text-main)]">
                                       #{qIdx + 1}. {q.questionText}
                                     </span>
-                                    <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase bg-[var(--bg-main)] px-2 py-0.5 rounded">
-                                      {q.difficulty} • {q.type || 'multiple-choice'}
-                                    </span>
+                                    <div className="flex items-center gap-1.5 shrink-0">
+                                      {q.competencyId && (
+                                        <span className="text-[10px] font-extrabold text-[var(--accent-primary-text)] bg-[#11428E]/10 px-1.5 py-0.5 rounded">
+                                          {q.competencyId}
+                                        </span>
+                                      )}
+                                      <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase bg-[var(--bg-main)] px-2 py-0.5 rounded">
+                                        {q.difficulty} • {q.type || 'multiple-choice'}
+                                      </span>
+                                    </div>
                                   </div>
                                   {q.options && q.options.length > 0 && (
                                     <div className="grid grid-cols-2 gap-1.5 mt-1">
