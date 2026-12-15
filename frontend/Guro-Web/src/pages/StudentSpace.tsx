@@ -448,23 +448,47 @@ export const StudentSpace: React.FC<StudentSpaceProps> = ({ onExit, onLogout, cu
         const url = activeCode ? `/api/item-bank?classroomId=${encodeURIComponent(activeCode)}` : '/api/item-bank';
         try {
             const res = await apiFetch(url);
+            let loadedBank: ItemBank | null = null;
             if (res.ok) {
                 const data = await res.json();
                 if (Object.keys(data).length > 0) {
+                    loadedBank = data;
                     setItemBank(data);
                 } else if (activeCode) {
+                    loadedBank = FALLBACK_ITEM_BANK;
                     setItemBank(FALLBACK_ITEM_BANK);
                 }
             }
 
             // Also fetch active subjects offered by the teacher
             if (activeCode) {
+                let serverSubjects: string[] = [];
+                let deactivatedSubjects: string[] = [];
                 const subRes = await apiFetch(`/api/classroom/active-subjects?classroomId=${encodeURIComponent(activeCode)}`);
                 if (subRes.ok) {
                     const subData = await subRes.json();
                     if (subData.subjects && Array.isArray(subData.subjects)) {
-                        setActiveSubjects(subData.subjects);
+                        serverSubjects = subData.subjects;
                     }
+                    if (subData.deactivatedSubjects && Array.isArray(subData.deactivatedSubjects)) {
+                        deactivatedSubjects = subData.deactivatedSubjects;
+                    }
+                }
+
+                // Include core subjects available in the classroom's item bank unless deactivated
+                const bankToInspect = loadedBank || itemBank;
+                const bankSubjects = (['Mathematics', 'English'] as const).filter((subj) => {
+                    const subjData = bankToInspect?.[subj];
+                    return subjData && Object.keys(subjData).length > 0;
+                });
+
+                const merged = Array.from(new Set([...serverSubjects, ...bankSubjects])).filter(
+                    (s) => !deactivatedSubjects.includes(s)
+                );
+                if (merged.length > 0 || deactivatedSubjects.length > 0) {
+                    setActiveSubjects(merged);
+                } else {
+                    setActiveSubjects(['Mathematics', 'English']);
                 }
 
                 // Auto-verify and populate teacherName, schoolYear, term, and sectionName if not already cached

@@ -708,24 +708,36 @@ class ClassroomController extends Controller
 
 
 
-        // Also check if custom_item_bank has custom subjects defined for this grade level
-
-        if (! empty($classroom->custom_item_bank) && is_array($classroom->custom_item_bank)) {
-
-            foreach ($classroom->custom_item_bank as $bankSubj => $gradeData) {
-
-                if (is_array($gradeData) && isset($gradeData[(string) $gradeLevel])) {
-
-                    if (! in_array($bankSubj, $subjects)) {
-
-                        $subjects[] = $bankSubj;
-
+        // Also check global item bank for subjects available at this grade level
+        $globalPath = $this->getItemBankPath();
+        if (file_exists($globalPath)) {
+            $globalBank = json_decode(file_get_contents($globalPath), true) ?: [];
+            if (is_array($globalBank)) {
+                foreach ($globalBank as $globalSubj => $gradeData) {
+                    if ($globalSubj === '__deactivated_subjects') {
+                        continue;
                     }
-
+                    if (is_array($gradeData) && isset($gradeData[(string) $gradeLevel]) && ! empty($gradeData[(string) $gradeLevel])) {
+                        if (! in_array($globalSubj, $subjects)) {
+                            $subjects[] = $globalSubj;
+                        }
+                    }
                 }
-
             }
+        }
 
+        // Also check if custom_item_bank has custom subjects defined for this grade level
+        if (! empty($classroom->custom_item_bank) && is_array($classroom->custom_item_bank)) {
+            foreach ($classroom->custom_item_bank as $bankSubj => $gradeData) {
+                if ($bankSubj === '__deactivated_subjects') {
+                    continue;
+                }
+                if (is_array($gradeData) && isset($gradeData[(string) $gradeLevel])) {
+                    if (! in_array($bankSubj, $subjects)) {
+                        $subjects[] = $bankSubj;
+                    }
+                }
+            }
         }
 
 

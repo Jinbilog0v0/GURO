@@ -642,7 +642,9 @@ export function StudentDashboard() {
 
 
 
-    const availableSubjects = Array.from(new Set(['Mathematics', 'English', ...(activeSubjects || [])]));
+    const availableSubjects = classroomId
+      ? (activeSubjects || [])
+      : Array.from(new Set(['Mathematics', 'English', ...(activeSubjects || [])]));
 
     if (availableSubjects.length === 0) return null;
 
@@ -718,7 +720,9 @@ export function StudentDashboard() {
 
   // Most recent quiz attempt for "Continue Learning" card
 
-  const availableSubjectsList = Array.from(new Set(['Mathematics', 'English', ...(activeSubjects || [])]));
+  const availableSubjectsList = classroomId
+    ? (activeSubjects || [])
+    : Array.from(new Set(['Mathematics', 'English', ...(activeSubjects || [])]));
 
   const filteredProgress = studentProgress.filter(
 
@@ -766,7 +770,9 @@ export function StudentDashboard() {
 
 
 
-    const subjects = Array.from(new Set(['Mathematics', 'English', ...(activeSubjects || [])]));
+    const subjects = classroomId
+      ? (activeSubjects || [])
+      : Array.from(new Set(['Mathematics', 'English', ...(activeSubjects || [])]));
 
     for (const sub of subjects) {
 

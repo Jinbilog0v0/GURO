@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useAppStore } from '../store/useAppStore';
-import { Inbox, Lock, WifiOff, Calendar, ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { Inbox, Lock, WifiOff, Calendar, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react-native';
 import { isLessonLocked, LESSON_SEQUENCE } from '../utils/engine';
 
 import { Colors } from '../theme/colors';
@@ -48,9 +48,21 @@ export function LessonsScreen() {
   const activeSubjects = useAppStore((s) => s.activeSubjects || ['Mathematics', 'English']);
   const activeSchoolYear = useAppStore((s) => s.activeSchoolYear || '2026-2027');
   const activeTerm = useAppStore((s) => s.activeTerm || 'Quarter 1');
-  const availableSubjects = Array.from(new Set(['Mathematics', 'English', ...(activeSubjects || [])]));
+  const availableSubjects: Subject[] = (
+    classroomId
+      ? (activeSubjects || []).filter((s): s is Subject => s === 'Mathematics' || s === 'English')
+      : Array.from(new Set(['Mathematics', 'English', ...(activeSubjects || [])])).filter(
+          (s): s is Subject => s === 'Mathematics' || s === 'English',
+        )
+  );
 
-  const [selectedSubject, setSelectedSubject] = useState<Subject>('Mathematics');
+  const [selectedSubject, setSelectedSubject] = useState<Subject>(availableSubjects[0] || 'Mathematics');
+
+  useEffect(() => {
+    if (availableSubjects.length > 0 && !availableSubjects.includes(selectedSubject)) {
+      setSelectedSubject(availableSubjects[0]);
+    }
+  }, [availableSubjects.join(','), selectedSubject]);
 
   const isTimeLimitExceeded =
     parentalControls.dailyTimeLimit > 0 && dailyMinutesUsed >= parentalControls.dailyTimeLimit;
@@ -100,8 +112,30 @@ export function LessonsScreen() {
       }
     }
 
-    // Sort chronologically by orderIndex ascending, then topic name
+    // Compute progress-aware sorting:
+    // 0 = unlocked & needs work (<75% or unattempted), 1 = mastered (>=75%), 2 = locked
     result.sort((a, b) => {
+      const aProgLocked = isLessonLocked(selectedSubject, a.gradeLevel, a.topic, studentProgress, preferredGrade, effectiveBank) || isEnglishLocked(a.gradeLevel);
+      const bProgLocked = isLessonLocked(selectedSubject, b.gradeLevel, b.topic, studentProgress, preferredGrade, effectiveBank) || isEnglishLocked(b.gradeLevel);
+
+      const getBest = (gr: number, top: string): number | null => {
+        const logs = studentProgress.filter(
+          (p) =>
+            (p.subject === selectedSubject || (selectedSubject === 'Mathematics' && p.subject === 'Math')) &&
+            p.gradeLevel === gr &&
+            p.topic === top,
+        );
+        if (logs.length === 0) return null;
+        return Math.round(Math.max(...logs.map((l) => (l.score / l.totalQuestions) * 100)));
+      };
+
+      const aBest = getBest(a.gradeLevel, a.topic);
+      const bBest = getBest(b.gradeLevel, b.topic);
+
+      const aTier = aProgLocked ? 2 : aBest !== null && aBest >= 75 ? 1 : 0;
+      const bTier = bProgLocked ? 2 : bBest !== null && bBest >= 75 ? 1 : 0;
+      if (aTier !== bTier) return aTier - bTier;
+
       const aData = effectiveBank[selectedSubject]?.[a.gradeLevel.toString()]?.[a.topic];
       const bData = effectiveBank[selectedSubject]?.[b.gradeLevel.toString()]?.[b.topic];
       const aOrder = aData?.studyContent?.orderIndex !== undefined ? Number(aData.studyContent.orderIndex) : 999;
@@ -214,9 +248,30 @@ export function LessonsScreen() {
 
   const topics = getTopics();
 
+  // Compute progress-based "Recommended Next" topic for the selected subject (matches StudentDashboard)
+  const recommendedLesson = (() => {
+    const effectiveBank = itemBank || (itemBankData as any);
+    let improvable: { gradeLevel: number; topic: string; bestScore: number | null } | null = null;
+    let unattempted: { gradeLevel: number; topic: string; bestScore: number | null } | null = null;
+
+    for (const item of topics) {
+      const isProgLocked = isLessonLocked(selectedSubject, item.gradeLevel, item.topic, studentProgress, preferredGrade, effectiveBank);
+      const isEngLocked = isEnglishLocked(item.gradeLevel);
+      if (isProgLocked || isEngLocked) continue;
+
+      const { bestScore } = getTopicStats(item.gradeLevel, item.topic);
+      if (bestScore === null) {
+        if (!unattempted) unattempted = { ...item, bestScore: null };
+      } else if (bestScore >= 40 && bestScore < 80) {
+        if (!improvable) improvable = { ...item, bestScore };
+      }
+    }
+    return improvable ?? unattempted;
+  })();
+
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedSubject, preferredGrade]);
+  }, [selectedSubject, preferredGrade, studentProgress.length]);
 
   const totalPages = Math.ceil(topics.length / PAGE_SIZE) || 1;
   const displayedTopics = showAll
@@ -289,6 +344,35 @@ export function LessonsScreen() {
               Your Maths score: {getMathAverageScore(preferredGrade)}%
             </Text>
           </GlassCard>
+        )}
+
+        {/* Recommended Next card (updates dynamically with studentProgress) */}
+        {recommendedLesson && (
+          <TouchableOpacity
+            onPress={() => handleTopicPress(recommendedLesson.gradeLevel, recommendedLesson.topic)}
+            activeOpacity={0.85}
+            style={{ marginBottom: Spacing.md }}
+          >
+            <GlassCard padding={Spacing.md} style={{ borderColor: 'rgba(17,66,142,0.22)', backgroundColor: 'rgba(17,66,142,0.04)', gap: 4 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Sparkles size={14} color={Colors.accentPrimary} />
+                  <Text style={{ fontFamily: Fonts.bodyBold, fontSize: FontSizes.xs, color: Colors.accentPrimary, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                    Recommended Next
+                  </Text>
+                </View>
+                <Text style={{ fontFamily: Fonts.bodyBold, fontSize: FontSizes.xs, color: Colors.accentPrimary }}>
+                  {recommendedLesson.bestScore !== null ? `Improve (${recommendedLesson.bestScore}%) →` : 'Start →'}
+                </Text>
+              </View>
+              <Text style={{ fontFamily: Fonts.bodyBold, fontSize: FontSizes.md, color: Colors.textMain }}>
+                {recommendedLesson.topic}
+              </Text>
+              <Text style={{ fontFamily: Fonts.body, fontSize: FontSizes.xs, color: Colors.textMuted }}>
+                Grade {recommendedLesson.gradeLevel} · {selectedSubject}
+              </Text>
+            </GlassCard>
+          </TouchableOpacity>
         )}
 
         <SectionHeader
