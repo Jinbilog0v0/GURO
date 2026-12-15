@@ -341,7 +341,7 @@ export function AdminUsersScreen() {
       )}
 
       {/* Edit Role Modal */}
-      <Modal visible={roleModalVisible} transparent animationType="fade" onRequestClose={() => setRoleModalVisible(false)}>
+      <Modal visible={roleModalVisible} transparent statusBarTranslucent animationType="fade" onRequestClose={() => setRoleModalVisible(false)}>
         <View style={styles.modalOverlay}>
           <TouchableWithoutFeedback onPress={() => setRoleModalVisible(false)}>
             <View style={styles.modalBackdrop} />
@@ -418,8 +418,8 @@ export function AdminUsersScreen() {
       </Modal>
 
       {/* Password Reset Modal */}
-      <Modal visible={resetModalVisible} transparent animationType="fade" onRequestClose={() => setResetModalVisible(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
+      <Modal visible={resetModalVisible} transparent statusBarTranslucent animationType="fade" onRequestClose={() => setResetModalVisible(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalOverlay}>
           <TouchableWithoutFeedback onPress={() => setResetModalVisible(false)}>
             <View style={styles.modalBackdrop} />
           </TouchableWithoutFeedback>

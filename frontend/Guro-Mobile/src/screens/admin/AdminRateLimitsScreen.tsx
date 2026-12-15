@@ -326,11 +326,12 @@ export function AdminRateLimitsScreen({ navigation }: any) {
       <Modal
         visible={editModalVisible}
         transparent
+        statusBarTranslucent
         animationType="fade"
         onRequestClose={() => setEditModalVisible(false)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.modalOverlay}
         >
           <TouchableWithoutFeedback onPress={() => setEditModalVisible(false)}>

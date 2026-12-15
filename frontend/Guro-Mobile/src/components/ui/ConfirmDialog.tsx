@@ -15,6 +15,8 @@ import {
   Pressable,
   ActivityIndicator,
   DimensionValue,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import {
   Trash2,
@@ -165,13 +167,18 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     <Modal
       visible={visible}
       transparent
+      statusBarTranslucent
       animationType="fade"
       onRequestClose={loading ? undefined : onCancel}
     >
-      <Pressable
-        style={styles.backdrop}
-        onPress={loading ? undefined : onCancel}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={{ flex: 1 }}
       >
+        <Pressable
+          style={styles.backdrop}
+          onPress={loading ? undefined : onCancel}
+        >
         <Pressable
           onPress={(e) => e.stopPropagation()}
           style={[styles.dialogCard, { maxWidth }]}
@@ -269,7 +276,8 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             </TouchableOpacity>
           </View>
         </Pressable>
-      </Pressable>
+        </Pressable>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

@@ -111,6 +111,7 @@ export function AdminSidebar({ visible, onClose, navigation, currentRoute }: Adm
       <Modal
       visible={visible}
       transparent
+      statusBarTranslucent
       animationType="fade"
       onRequestClose={onClose}
     >

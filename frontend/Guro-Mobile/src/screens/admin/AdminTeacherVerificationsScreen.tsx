@@ -422,7 +422,7 @@ export function AdminTeacherVerificationsScreen() {
       )}
 
       {/* Details & ID Document Modal */}
-      <Modal visible={detailModalVisible} transparent animationType="fade" onRequestClose={() => setDetailModalVisible(false)}>
+      <Modal visible={detailModalVisible} transparent statusBarTranslucent animationType="fade" onRequestClose={() => setDetailModalVisible(false)}>
         <View style={styles.modalOverlay}>
           <TouchableWithoutFeedback onPress={() => setDetailModalVisible(false)}>
             <View style={styles.modalBackdrop} />
@@ -611,8 +611,8 @@ export function AdminTeacherVerificationsScreen() {
       </Modal>
 
       {/* Reject Reason Modal */}
-      <Modal visible={rejectModalVisible} transparent animationType="fade" onRequestClose={() => setRejectModalVisible(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
+      <Modal visible={rejectModalVisible} transparent statusBarTranslucent animationType="fade" onRequestClose={() => setRejectModalVisible(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalOverlay}>
           <TouchableWithoutFeedback onPress={() => setRejectModalVisible(false)}>
             <View style={styles.modalBackdrop} />
           </TouchableWithoutFeedback>
@@ -639,48 +639,50 @@ export function AdminTeacherVerificationsScreen() {
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.rejectDesc}>
-              State why the verification for {selectedTeacher?.name} is being rejected:
-            </Text>
+            <View style={{ padding: Spacing.lg, gap: Spacing.sm }}>
+              <Text style={styles.rejectDesc}>
+                State why the verification for {selectedTeacher?.name} is being rejected:
+              </Text>
 
-            <TextInput
-              style={styles.modalInput}
-              placeholder="e.g., Unclear DepEd ID photo, invalid school ID number…"
-              placeholderTextColor={Colors.textDark}
-              value={rejectionReason}
-              onChangeText={setRejectionReason}
-              multiline
-              numberOfLines={3}
-            />
+              <TextInput
+                style={styles.modalInput}
+                placeholder="e.g., Unclear DepEd ID photo, invalid school ID number…"
+                placeholderTextColor={Colors.textDark}
+                value={rejectionReason}
+                onChangeText={setRejectionReason}
+                multiline
+                numberOfLines={3}
+              />
 
-            <View style={styles.modalFooterActions}>
-              <TouchableOpacity
-                style={styles.modalDismissBtn}
-                onPress={() => setRejectModalVisible(false)}
-                disabled={submittingReject}
-              >
-                <Text style={styles.modalDismissText}>Cancel</Text>
-              </TouchableOpacity>
+              <View style={styles.modalFooterActions}>
+                <TouchableOpacity
+                  style={styles.modalDismissBtn}
+                  onPress={() => setRejectModalVisible(false)}
+                  disabled={submittingReject}
+                >
+                  <Text style={styles.modalDismissText}>Cancel</Text>
+                </TouchableOpacity>
 
-              <TouchableOpacity
-                style={[styles.modalRejectConfirmBtn, submittingReject && { opacity: 0.6 }]}
-                onPress={submitReject}
-                disabled={submittingReject}
-              >
-                {submittingReject ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <Text style={styles.modalRejectConfirmText}>Confirm Rejection</Text>
-                )}
-              </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.modalRejectConfirmBtn, submittingReject && { opacity: 0.6 }]}
+                  onPress={submitReject}
+                  disabled={submittingReject}
+                >
+                  {submittingReject ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.modalRejectConfirmText}>Confirm Rejection</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
         </KeyboardAvoidingView>
       </Modal>
 
       {/* Revoke Access Verification Modal (Random Text Confirmation) */}
-      <Modal visible={revokeModalVisible} transparent animationType="fade" onRequestClose={() => setRevokeModalVisible(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
+      <Modal visible={revokeModalVisible} transparent statusBarTranslucent animationType="fade" onRequestClose={() => setRevokeModalVisible(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalOverlay}>
           <TouchableWithoutFeedback onPress={() => setRevokeModalVisible(false)}>
             <View style={styles.modalBackdrop} />
           </TouchableWithoutFeedback>
@@ -696,62 +698,69 @@ export function AdminTeacherVerificationsScreen() {
                   <Text style={styles.modalSubtitle}>Type the verification code to confirm</Text>
                 </View>
               </View>
-              <TouchableOpacity onPress={() => setRevokeModalVisible(false)} style={styles.modalCloseBtn}>
-                <X size={18} color={Colors.textMuted} />
-              </TouchableOpacity>
-            </View>
-
-            <Text style={{ fontFamily: Fonts.body, fontSize: FontSizes.xs, color: Colors.textMuted, lineHeight: 18, marginBottom: Spacing.sm }}>
-              Revoking access for {revokingTeacher?.name} ({revokingTeacher?.email}). Type the code below exactly as shown:
-            </Text>
-
-            <View style={{ paddingVertical: 10, paddingHorizontal: 14, borderRadius: Radius.md, backgroundColor: 'rgba(160,19,34,0.08)', borderWidth: 1, borderColor: 'rgba(160,19,34,0.25)', alignItems: 'center', marginBottom: Spacing.sm }}>
-              <Text style={{ fontFamily: Fonts.bodyBold, fontSize: FontSizes.lg, color: Colors.danger, letterSpacing: 2 }}>
-                {revokeChallenge}
-              </Text>
-            </View>
-
-            <TextInput
-              style={[styles.reasonInput, { minHeight: 44, marginBottom: Spacing.sm }]}
-              placeholder={`Type ${revokeChallenge} to confirm`}
-              placeholderTextColor={Colors.textDark}
-              value={revokeTyped}
-              onChangeText={setRevokeTyped}
-              autoCapitalize="characters"
-            />
-
-            <TextInput
-              style={[styles.reasonInput, { minHeight: 64 }]}
-              placeholder="Revocation reason (optional)..."
-              placeholderTextColor={Colors.textDark}
-              value={revokeReason}
-              onChangeText={setRevokeReason}
-              multiline
-            />
-
-            <View style={styles.modalFooterActions}>
               <TouchableOpacity
-                style={styles.modalDismissBtn}
                 onPress={() => setRevokeModalVisible(false)}
-                disabled={submittingRevoke}
+                style={styles.closeBtn}
+                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                accessibilityLabel="Close revoke dialog"
               >
-                <Text style={styles.modalDismissText}>Cancel</Text>
+                <X size={18} color={Colors.textMain} />
               </TouchableOpacity>
+            </View>
 
-              <TouchableOpacity
-                style={[
-                  styles.modalRejectConfirmBtn,
-                  (submittingRevoke || revokeTyped.trim().toUpperCase() !== revokeChallenge) && { opacity: 0.45 },
-                ]}
-                onPress={submitRevoke}
-                disabled={submittingRevoke || revokeTyped.trim().toUpperCase() !== revokeChallenge}
-              >
-                {submittingRevoke ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <Text style={styles.modalRejectConfirmText}>Confirm Revoke</Text>
-                )}
-              </TouchableOpacity>
+            <View style={{ padding: Spacing.lg, gap: Spacing.sm }}>
+              <Text style={{ fontFamily: Fonts.body, fontSize: FontSizes.xs, color: Colors.textMuted, lineHeight: 18 }}>
+                Revoking access for {revokingTeacher?.name} ({revokingTeacher?.email}). Type the code below exactly as shown:
+              </Text>
+
+              <View style={{ paddingVertical: 10, paddingHorizontal: 14, borderRadius: Radius.md, backgroundColor: 'rgba(160,19,34,0.08)', borderWidth: 1, borderColor: 'rgba(160,19,34,0.25)', alignItems: 'center' }}>
+                <Text style={{ fontFamily: Fonts.bodyBold, fontSize: FontSizes.lg, color: Colors.danger, letterSpacing: 2 }}>
+                  {revokeChallenge}
+                </Text>
+              </View>
+
+              <TextInput
+                style={[styles.modalInput, { minHeight: 44 }]}
+                placeholder={`Type ${revokeChallenge} to confirm`}
+                placeholderTextColor={Colors.textDark}
+                value={revokeTyped}
+                onChangeText={setRevokeTyped}
+                autoCapitalize="characters"
+              />
+
+              <TextInput
+                style={[styles.modalInput, { minHeight: 68 }]}
+                placeholder="Revocation reason (optional)..."
+                placeholderTextColor={Colors.textDark}
+                value={revokeReason}
+                onChangeText={setRevokeReason}
+                multiline
+              />
+
+              <View style={styles.modalFooterActions}>
+                <TouchableOpacity
+                  style={styles.modalDismissBtn}
+                  onPress={() => setRevokeModalVisible(false)}
+                  disabled={submittingRevoke}
+                >
+                  <Text style={styles.modalDismissText}>Cancel</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[
+                    styles.modalRejectConfirmBtn,
+                    (submittingRevoke || revokeTyped.trim().toUpperCase() !== revokeChallenge) && { opacity: 0.45 },
+                  ]}
+                  onPress={submitRevoke}
+                  disabled={submittingRevoke || revokeTyped.trim().toUpperCase() !== revokeChallenge}
+                >
+                  {submittingRevoke ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.modalRejectConfirmText}>Confirm Revoke</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
         </KeyboardAvoidingView>

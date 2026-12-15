@@ -320,8 +320,8 @@ export function AdminClassroomsScreen() {
       )}
 
       {/* Reassign Teacher Modal */}
-      <Modal visible={reassignModalVisible} transparent animationType="fade" onRequestClose={() => setReassignModalVisible(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalOverlay}>
+      <Modal visible={reassignModalVisible} transparent statusBarTranslucent animationType="fade" onRequestClose={() => setReassignModalVisible(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalOverlay}>
           <TouchableWithoutFeedback onPress={() => setReassignModalVisible(false)}>
             <View style={styles.modalBackdrop} />
           </TouchableWithoutFeedback>
