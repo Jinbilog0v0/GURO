@@ -88,8 +88,18 @@ export function LessonsScreen() {
     return mathScore < 80;
   };
 
+  const effectiveBank =
+    itemBank && Object.keys(itemBank).length > 0 ? itemBank : (itemBankData as any);
+
+  useEffect(() => {
+    const storeState = useAppStore.getState();
+    if (classroomId && typeof storeState.fetchItemBankFromServer === 'function') {
+      const serverUrl = storeState.serverUrl || process.env.EXPO_PUBLIC_API_URL || 'https://neoguro.app';
+      storeState.fetchItemBankFromServer(serverUrl, classroomId).catch(() => {});
+    }
+  }, [classroomId]);
+
   const getTopics = (): { gradeLevel: number; topic: string }[] => {
-    const effectiveBank = itemBank || (itemBankData as any);
     if (!effectiveBank || !effectiveBank[selectedSubject]) return [];
     const result: { gradeLevel: number; topic: string }[] = [];
     const targetGrade = preferredGrade.toString();
@@ -305,12 +315,36 @@ export function LessonsScreen() {
             </View>
           </View>
           <Text style={styles.headerSubtitle}>Select a topic to begin learning.</Text>
+        </View>
+        <SyncBadge gradeLevel={preferredGrade} />
+      </View>
+
+      {/* Subject tabs + Adaptive Level badge on the right */}
+      {availableSubjects.length > 0 ? (
+        <View style={[styles.subjectTabRow, { alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+            {availableSubjects.map((subj) => {
+              const active = subj === selectedSubject;
+              return (
+                <TouchableOpacity
+                  key={subj}
+                  onPress={() => setSelectedSubject(subj)}
+                  activeOpacity={0.75}
+                  style={[styles.subjectTab, active && styles.subjectTabActive]}
+                  accessibilityLabel={subj}
+                >
+                  <Text style={[styles.subjectTabText, active && styles.subjectTabTextActive]}>
+                    {subj}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
           <View style={{
             flexDirection: 'row',
             alignItems: 'center',
-            gap: 6,
-            marginTop: 6,
-            alignSelf: 'flex-start',
+            gap: 5,
             paddingHorizontal: 10,
             paddingVertical: 4,
             borderRadius: 999,
@@ -334,29 +368,6 @@ export function LessonsScreen() {
               {currentAdaptiveTier}
             </Text>
           </View>
-        </View>
-        <SyncBadge gradeLevel={preferredGrade} />
-      </View>
-
-      {/* Subject tabs */}
-      {availableSubjects.length > 0 ? (
-        <View style={styles.subjectTabRow}>
-          {availableSubjects.map((subj) => {
-            const active = subj === selectedSubject;
-            return (
-              <TouchableOpacity
-                key={subj}
-                onPress={() => setSelectedSubject(subj)}
-                activeOpacity={0.75}
-                style={[styles.subjectTab, active && styles.subjectTabActive]}
-                accessibilityLabel={subj}
-              >
-                <Text style={[styles.subjectTabText, active && styles.subjectTabTextActive]}>
-                  {subj}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
         </View>
       ) : null}
 
