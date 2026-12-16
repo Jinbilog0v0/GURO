@@ -44,6 +44,8 @@ export function LessonsScreen() {
   const preferredGrade = useAppStore((s) => s.preferredGrade || 4);
   const classroomId = useAppStore((s) => s.classroomId);
   const appMode = useAppStore((s) => s.appMode);
+  const subjectTiers = useAppStore((s) => s.subjectTiers);
+  const currentAdaptiveTier = subjectTiers?.[selectedSubject] || 'Average';
 
   const activeSubjects = useAppStore((s) => s.activeSubjects || ['Mathematics', 'English']);
   const activeSchoolYear = useAppStore((s) => s.activeSchoolYear || '2026-2027');
@@ -303,6 +305,35 @@ export function LessonsScreen() {
             </View>
           </View>
           <Text style={styles.headerSubtitle}>Select a topic to begin learning.</Text>
+          <View style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            marginTop: 6,
+            alignSelf: 'flex-start',
+            paddingHorizontal: 10,
+            paddingVertical: 4,
+            borderRadius: 999,
+            borderWidth: 1,
+            borderColor: Colors.border,
+            backgroundColor: Colors.bgCard,
+          }}>
+            <Text style={{ fontFamily: Fonts.bodyBold, fontSize: 11, color: Colors.textMain }}>
+              Adaptive Level:
+            </Text>
+            <Text style={{
+              fontFamily: Fonts.bodyBold,
+              fontSize: 11,
+              color:
+                currentAdaptiveTier === 'Easy'
+                  ? Colors.success
+                  : currentAdaptiveTier === 'Difficult'
+                  ? Colors.danger
+                  : Colors.warning,
+            }}>
+              {currentAdaptiveTier}
+            </Text>
+          </View>
         </View>
         <SyncBadge gradeLevel={preferredGrade} />
       </View>
